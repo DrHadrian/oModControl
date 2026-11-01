@@ -160,6 +160,77 @@ public final class ModrinthClient {
         });
     }
 
+    /**
+     * A new version of a modpack project.
+     *
+     * @param projectId the project's id (not its URL name)
+     * @param status    {@code listed} or {@code unlisted}
+     */
+    public record NewVersion(String projectId, String name, String versionNumber, String changelog, String gameVersion, String loader,
+                             String status) {
+    }
+
+    /**
+     * Uploads a modpack version with its .mrpack file. Fails with a {@link ModrinthException} that
+     * says why (a refused token, missing rights, or what Modrinth didn't accept).
+     */
+    public CompletableFuture<Version> createVersion(final String token, final NewVersion version, final String fileName, final byte[] file) {
+        final JsonObject data = new JsonObject();
+        data.addProperty("project_id", version.projectId());
+        data.addProperty("name", version.name());
+        data.addProperty("version_number", version.versionNumber());
+        data.addProperty("changelog", version.changelog());
+        data.add("dependencies", new JsonArray());
+        final JsonArray games = new JsonArray();
+        games.add(version.gameVersion());
+        data.add("game_versions", games);
+        data.addProperty("version_type", "release");
+        final JsonArray loaders = new JsonArray();
+        loaders.add(version.loader());
+        data.add("loaders", loaders);
+        data.addProperty("featured", false);
+        data.addProperty("status", version.status());
+        final JsonArray parts = new JsonArray();
+        parts.add("file");
+        data.add("file_parts", parts);
+        data.addProperty("primary_file", "file");
+        final List<Http.Part> form = List.of(
+            new Http.Part("data", null, "application/json", data.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+            new Http.Part("file", fileName, "application/x-modrinth-modpack+zip", file));
+        return this.http.postForm("/version", token, form).thenApply(response -> {
+            final int status = response.status();
+            if (status == 401) {
+                throw new CompletionException(new ModrinthException("Modrinth refused the token (pack.modrinth.token): it is wrong or expired"));
+            }
+            if (status == 403 || status == 404) {
+                throw new CompletionException(new ModrinthException("the token may not add versions to this project; it needs the \"Create versions\""
+                    + " scope and its owner must be a member of the project"));
+            }
+            if (status == 400) {
+                throw new CompletionException(new ModrinthException("Modrinth didn't accept the version: " + description(response.body())));
+            }
+            return version(object(ok(response, "uploading the pack"), "uploading the pack"));
+        });
+    }
+
+    /** Modrinth's own error text, cut short and without control characters. */
+    static String description(final String body) {
+        String text = "no reason given";
+        try {
+            final JsonElement element = JsonParser.parseString(body.strip());
+            if (element.isJsonObject()) {
+                final String found = text(element.getAsJsonObject(), "description");
+                if (!found.isBlank()) {
+                    text = found;
+                }
+            }
+        } catch (final JsonParseException | IllegalStateException e) {
+            // keep the default
+        }
+        text = text.replaceAll("\\p{Cntrl}", " ").strip();
+        return text.length() > 200 ? text.substring(0, 200) + "…" : text;
+    }
+
     // ------------------------------------------------------------------ parsing
 
     private static String ok(final Http.Response response, final String what) {

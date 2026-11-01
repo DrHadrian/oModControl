@@ -81,6 +81,11 @@ public final class PackService {
         this.logger = logger;
     }
 
+    /** The storage the pack is kept in. */
+    public StorageManager storage() {
+        return this.storage;
+    }
+
     public Map<String, PackFileRecord> files() {
         return this.files;
     }
@@ -428,7 +433,7 @@ public final class PackService {
         });
     }
 
-    private static boolean isMod(final ProjectRecord info) {
+    static boolean isMod(final ProjectRecord info) {
         return info.type().isEmpty() || "mod".equals(info.type());
     }
 

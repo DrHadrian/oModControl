@@ -28,6 +28,8 @@ import de.drhadrian.oModControl.health.ModCheck;
 import de.drhadrian.oModControl.health.ModpackCheck;
 import de.drhadrian.oModControl.pack.PackCommands;
 import de.drhadrian.oModControl.pack.PackImport;
+import de.drhadrian.oModControl.pack.PackUpdates;
+import de.drhadrian.oModControl.pack.UpdateCommands;
 import de.drhadrian.oModControl.pack.PackService;
 import de.drhadrian.oModControl.health.StorageCheck;
 import de.drhadrian.oModControl.health.VersionCheck;
@@ -54,6 +56,7 @@ import de.drhadrian.oModControl.ui.Sounds;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
@@ -64,6 +67,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 
 // Not final: MockBukkit subclasses the plugin class in tests.
@@ -161,6 +166,10 @@ public class Main extends JavaPlugin {
         final PackImport importer = new PackImport(this.packs, this.ruleService, this.modrinthClient, this.actions, this.async, this.mainThread);
         final PackCommands packCommands = new PackCommands(this.packs, this.checks, importer, new File(this.getDataFolder(), "packs"),
             new File(this.getDataFolder(), "import"), this.texts, this.async, this.getSLF4JLogger());
+        final PackUpdates packUpdates = new PackUpdates(this.packs, this.ruleService, this.checks, this.modrinthClient, this.actions,
+            packCommands::bytes, this::setGameVersion, this.mainThread, System::currentTimeMillis, this.getSLF4JLogger());
+        final UpdateCommands updateCommands = new UpdateCommands(this.packs, packUpdates, this.checks, this.dialogs, this.texts, this.mainThread,
+            this.getSLF4JLogger());
         final RuleCommands rules = new RuleCommands(this.ruleService, this.checks, this.modrinthClient, this.dialogs, this.texts, this.mainThread,
             System::currentTimeMillis, this.getSLF4JLogger());
         final ExemptService exempts = new ExemptService(this.checks, this.storage, this.actions, System::currentTimeMillis, this.getSLF4JLogger());
@@ -169,7 +178,7 @@ public class Main extends JavaPlugin {
         final QueueCommands queue = new QueueCommands(this.checks, this.ruleService, this.storage, this.dialogs, this.texts, this.mainThread,
             this.getSLF4JLogger());
         this.getServer().getPluginManager().registerEvents(new StaffNotice(queue::compute, this.getSLF4JLogger()), this);
-        this.command = new ModsCommand(this, this.migrations, history, rules, players, queue, packCommands, this.threads);
+        this.command = new ModsCommand(this, this.migrations, history, rules, players, queue, packCommands, updateCommands, this.threads);
         final ModsCommand tree = this.command;
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
             event.registrar().register(tree.build(), "Client mod control: required, allowed and blocked mods."));
@@ -374,6 +383,20 @@ public class Main extends JavaPlugin {
         this.getSLF4JLogger().info(actor.getName() + " reloaded the configuration.");
         this.diagnostics.afterReload(actor);
         return true;
+    }
+
+    /**
+     * Writes check.game-version (off the game threads), then reloads the configuration on the
+     * global thread. Completes there; fails when the file can't be written.
+     */
+    private CompletableFuture<Void> setGameVersion(final String game) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                this.configFile.set("check.game-version", game);
+            } catch (final IOException | InvalidConfigurationException e) {
+                throw new CompletionException(e);
+            }
+        }, this.async).thenRunAsync(this::reload, this.mainThread);
     }
 
     /**

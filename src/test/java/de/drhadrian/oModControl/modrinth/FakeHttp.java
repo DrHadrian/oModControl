@@ -11,6 +11,10 @@ public final class FakeHttp implements Http {
 
     public final List<String> requests = new ArrayList<>();
     public final List<String> bodies = new ArrayList<>();
+    /** The tokens forms were sent with. */
+    public final List<String> tokens = new ArrayList<>();
+    /** The parts of every form sent. */
+    public final List<List<Part>> forms = new ArrayList<>();
     private volatile BiFunction<String, String, Response> answer;
     private volatile boolean down;
 
@@ -46,6 +50,18 @@ public final class FakeHttp implements Http {
     @Override
     public CompletableFuture<Response> post(final String path, final String json) {
         return this.handle("POST " + path, json);
+    }
+
+    /** Recorded as "POST path" with the text of the {@code data} part as body. */
+    @Override
+    public CompletableFuture<Response> postForm(final String path, final String token, final List<Part> parts) {
+        synchronized (this) {
+            this.tokens.add(token);
+            this.forms.add(List.copyOf(parts));
+        }
+        final String data = parts.stream().filter(p -> p.name().equals("data")).findFirst()
+            .map(p -> new String(p.body(), java.nio.charset.StandardCharsets.UTF_8)).orElse("");
+        return this.handle("POST " + path, data);
     }
 
     @Override

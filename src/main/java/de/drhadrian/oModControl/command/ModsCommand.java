@@ -38,13 +38,15 @@ public final class ModsCommand {
     private final PlayerCommands players;
     private final QueueCommands queue;
     private final de.drhadrian.oModControl.pack.PackCommands pack;
+    private final de.drhadrian.oModControl.pack.UpdateCommands updates;
     private final Threads threads;
 
     public ModsCommand(final Main plugin, final StorageCommands storage, final HistoryCommands history, final RuleCommands rules,
                        final PlayerCommands players, final QueueCommands queue, final de.drhadrian.oModControl.pack.PackCommands pack,
-                       final Threads threads) {
+                       final de.drhadrian.oModControl.pack.UpdateCommands updates, final Threads threads) {
         this.queue = queue;
         this.pack = pack;
+        this.updates = updates;
         this.plugin = plugin;
         this.storage = storage;
         this.history = history;
@@ -72,11 +74,14 @@ public final class ModsCommand {
             .then(this.storage.tree(this::safe))
             .then(this.history.tree(this::safe))
             .then(this.queue.tree(this::safe))
-            .then(this.pack.tree(this::safe));
+            .then(this.pack.tree(this::safe).then(this.updates.publishBranch(this::safe)));
         for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.rules.tree(this::safe)) {
             root.then(branch);
         }
         for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.players.tree(this::safe)) {
+            root.then(branch);
+        }
+        for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.updates.tree(this::safe)) {
             root.then(branch);
         }
         return root.build();
@@ -145,6 +150,14 @@ public final class ModsCommand {
         new HelpEntry("pack", "pack", Permissions.PACK),
         new HelpEntry("pack build", "pack-build", Permissions.PACK),
         new HelpEntry("pack import <file>", "pack-import", Permissions.PACK),
+        new HelpEntry("pack publish", "pack-publish", Permissions.PACK),
+        new HelpEntry("outdated", "outdated", Permissions.PACK),
+        new HelpEntry("update [all|project] [optional|now|grace <days>]", "update", Permissions.PACK),
+        new HelpEntry("pin <project>", "pin", Permissions.PACK),
+        new HelpEntry("unpin <project>", "unpin", Permissions.PACK),
+        new HelpEntry("rollback", "rollback", Permissions.PACK),
+        new HelpEntry("versioncheck <game>", "versioncheck", Permissions.PACK),
+        new HelpEntry("setversion <game>", "setversion", Permissions.PACK),
         new HelpEntry("history [page]", "history", Permissions.HISTORY),
         new HelpEntry("storage migrate <from> <to>", "storage", Permissions.STORAGE));
 

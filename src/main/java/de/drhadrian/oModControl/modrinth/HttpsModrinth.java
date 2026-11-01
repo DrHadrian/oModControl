@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
@@ -25,6 +26,8 @@ public final class HttpsModrinth implements Http {
     static final int MAX_REPLY = 8 * 1024 * 1024;
     private static final Duration CONNECT = Duration.ofSeconds(5);
     private static final Duration REQUEST = Duration.ofSeconds(15);
+    /** Uploading a pack version can take longer. */
+    private static final Duration UPLOAD = Duration.ofSeconds(120);
 
     private final HttpClient client;
     private final String pluginVersion;
@@ -60,8 +63,43 @@ public final class HttpsModrinth implements Http {
             .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)));
     }
 
+    @Override
+    public CompletableFuture<Response> postForm(final String path, final String token, final List<Part> parts) {
+        final String boundary = "oModControl-" + java.util.UUID.randomUUID();
+        return this.send(HttpRequest.newBuilder(URI.create(BASE + path))
+            .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+            .header("Authorization", token)
+            .POST(HttpRequest.BodyPublishers.ofByteArray(form(boundary, parts))), UPLOAD);
+    }
+
+    /** The multipart/form-data body (RFC 7578). Names and file names are ours and plain, quotes are dropped anyway. */
+    static byte[] form(final String boundary, final List<Part> parts) {
+        final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        for (final Part part : parts) {
+            final StringBuilder head = new StringBuilder("--").append(boundary).append("\r\n")
+                .append("Content-Disposition: form-data; name=\"").append(plain(part.name())).append('"');
+            if (part.fileName() != null) {
+                head.append("; filename=\"").append(plain(part.fileName())).append('"');
+            }
+            head.append("\r\nContent-Type: ").append(plain(part.contentType())).append("\r\n\r\n");
+            out.writeBytes(head.toString().getBytes(StandardCharsets.UTF_8));
+            out.writeBytes(part.body());
+            out.writeBytes("\r\n".getBytes(StandardCharsets.UTF_8));
+        }
+        out.writeBytes(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        return out.toByteArray();
+    }
+
+    private static String plain(final String text) {
+        return text.replaceAll("[\"\\\\\\r\\n]", "");
+    }
+
     private CompletableFuture<Response> send(final HttpRequest.Builder builder) {
-        final HttpRequest request = builder.timeout(REQUEST).header("User-Agent", this.userAgent).header("Accept", "application/json").build();
+        return this.send(builder, REQUEST);
+    }
+
+    private CompletableFuture<Response> send(final HttpRequest.Builder builder, final Duration timeout) {
+        final HttpRequest request = builder.timeout(timeout).header("User-Agent", this.userAgent).header("Accept", "application/json").build();
         return this.client.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream()).handle((response, error) -> {
             if (error != null) {
                 throw new CompletionException(new ModrinthException(describe(error), error));

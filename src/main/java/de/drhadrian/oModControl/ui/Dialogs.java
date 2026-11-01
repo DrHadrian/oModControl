@@ -11,6 +11,7 @@ import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.action.DialogActionCallback;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.sound.Sound;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -56,7 +58,8 @@ public final class Dialogs {
         return this.open;
     }
 
-    private static Component render(final Component component, final Locale locale) {
+    /** Renders a component for a viewer's locale (dialog inputs are built by their callers). */
+    public static Component render(final Component component, final Locale locale) {
         return GlobalTranslator.render(component, locale);
     }
 
@@ -119,6 +122,45 @@ public final class Dialogs {
             if (sound != null) {
                 player.playSound(sound);
             }
+        });
+    }
+
+    /**
+     * A form (guideline §6): text and inputs, Confirm on the left and Cancel on the right; Escape
+     * closes like Cancel. {@code onConfirm} gets the entered values on the global thread, for the
+     * viewer only, and must check everything again (and clamp numbers).
+     *
+     * @param inputs already rendered for the viewer ({@link #render})
+     */
+    public void form(final Player player, final Component title, final List<Component> body, final List<DialogInput> inputs,
+                     final Component confirmLabel, final BiConsumer<Player, DialogResponseView> onConfirm) {
+        final Locale locale = player.locale();
+        final UUID viewerId = player.getUniqueId();
+        final DialogActionCallback callback = (final DialogResponseView response, final Audience audience) -> {
+            if (audience instanceof final Player clicker && clicker.getUniqueId().equals(viewerId) && clicker.isOnline()) {
+                this.open.answered(viewerId);
+                this.threads.onGlobal(() -> this.runSafely(clicker, () -> onConfirm.accept(clicker, response)));
+            }
+        };
+        final ActionButton confirm = ActionButton.builder(render(confirmLabel, locale)).width(120)
+            .action(DialogAction.customClick(callback, ONCE))
+            .build();
+        final ActionButton cancel = ActionButton.builder(render(Msg.of("omodcontrol.common.cancel-button"), locale)).width(120)
+            .action(this.callback(player, p -> Threads.forPlayer(p, () -> p.playSound(Sounds.CLICK))))
+            .build();
+        final List<DialogBody> text = body.stream().map(line -> (DialogBody) DialogBody.plainMessage(render(line, locale), MENU_WIDTH)).toList();
+        final Dialog dialog = Dialog.create(builder -> builder.empty()
+            .base(DialogBase.builder(title(title, locale))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .body(text)
+                .inputs(inputs)
+                .build())
+            .type(DialogType.confirmation(confirm, cancel)));
+        this.open.opened(player);
+        Threads.forPlayer(player, () -> {
+            player.showDialog(dialog);
+            player.playSound(Sounds.OPEN);
         });
     }
 
