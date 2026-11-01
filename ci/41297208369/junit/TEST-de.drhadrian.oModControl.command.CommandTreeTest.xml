@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.command.CommandTreeTest" tests="7" skipped="0" failures="1" errors="0" timestamp="2026-11-01T10:24:22.481Z" hostname="runnervmnwato" time="0.875">
+  <properties/>
+  <testcase name="rootIsHiddenWithoutAnyPermission()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.453"/>
+  <testcase name="helpListsOnlyAllowedCommands()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.084"/>
+  <testcase name="infoAndVersionReadThePluginMetadata()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.09">
+    <failure message="org.opentest4j.AssertionFailedError: [Mods » Checks which client mods players use when they join., Staff decide which mods are required, allowed or blocked, and players get help to fix their setup., Version 0.0.0 · by ] ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [Mods » Checks which client mods players use when they join., Staff decide which mods are required, allowed or blocked, and players get help to fix their setup., Version 0.0.0 · by ] ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at de.drhadrian.oModControl.command.CommandTreeTest.infoAndVersionReadThePluginMetadata(CommandTreeTest.java:155)
+</failure>
+  </testcase>
+  <testcase name="reloadNeedsItsPermission()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.096"/>
+  <testcase name="rootWithoutHelpPermissionSaysNoPermission()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.053"/>
+  <testcase name="consoleMayUseEverything()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.042"/>
+  <testcase name="playersOnlySeeTheSubcommandsTheyMayUse()" classname="de.drhadrian.oModControl.command.CommandTreeTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
