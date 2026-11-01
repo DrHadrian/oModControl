@@ -105,7 +105,9 @@ class ActionLogTest {
             actions.log("DAY_" + day, Actor.PLUGIN, null, LogLine.details());
         }
         this.history();
+        this.files.flush(); // log files are written in the background
         final File stranger = new File(this.folder, "logs/notes.txt");
+        Files.createDirectories(stranger.toPath().getParent());
         Files.writeString(stranger.toPath(), "mine");
         actions.prune();
         this.files.flush();
