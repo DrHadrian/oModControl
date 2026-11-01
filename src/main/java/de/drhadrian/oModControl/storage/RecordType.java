@@ -26,8 +26,49 @@ public final class RecordType<R> {
         r -> new Object[]{r.name(), r.value()},
         v -> new StateRecord((String) v[0], (String) v[1]));
 
+    /** Staff decisions about mods and packs. */
+    public static final RecordType<RuleRecord> RULES = new RecordType<>("rules", "rules",
+        List.of(Field.id("subject"), Field.text("name"), Field.id("decision"), Field.id("min_version").optional(), Field.number("min_published"),
+            Field.number("grace_until"), Field.uuid("by_id").optional(), Field.id("by_name"), Field.number("changed")), 1, List.of(),
+        r -> new Object[]{r.subject(), r.name(), r.decision(), r.minVersion(), r.minPublished(), r.graceUntil(), r.by(), r.byName(), r.changed()},
+        v -> new RuleRecord((String) v[0], (String) v[1], (String) v[2], (String) v[3], (Long) v[4], (Long) v[5], (java.util.UUID) v[6],
+            (String) v[7], (Long) v[8]));
+
+    /** What Modrinth said about each file hash. */
+    public static final RecordType<FileRecord> FILES = new RecordType<>("known files", "files",
+        List.of(Field.id("sha512"), Field.bool("on_modrinth"), Field.id("project").optional(), Field.id("version").optional(),
+            Field.id("version_number"), Field.id("version_type"), Field.number("published"), Field.id("mod_id"), Field.id("mod_version"),
+            Field.id("file_name"),
+            Field.number("checked")), 1, List.of(List.of("project")),
+        r -> new Object[]{r.sha512(), r.onModrinth(), r.project(), r.version(), r.versionNumber(), r.versionType(), r.published(), r.modId(),
+            r.modVersion(), r.fileName(), r.checked()},
+        v -> new FileRecord((String) v[0], (Boolean) v[1], (String) v[2], (String) v[3], (String) v[4], (String) v[5], (Long) v[6],
+            (String) v[7], (String) v[8], (String) v[9], (Long) v[10]));
+
+    /** Names of Modrinth projects. */
+    public static final RecordType<ProjectRecord> PROJECTS = new RecordType<>("projects", "projects",
+        List.of(Field.id("id"), Field.id("slug"), Field.id("title"), Field.id("type"), Field.number("checked")), 1, List.of(),
+        r -> new Object[]{r.id(), r.slug(), r.title(), r.type(), r.checked()},
+        v -> new ProjectRecord((String) v[0], (String) v[1], (String) v[2], (String) v[3], (Long) v[4]));
+
+    /** Which player was seen with which mod or pack. */
+    public static final RecordType<SightingRecord> SIGHTINGS = new RecordType<>("sightings", "sightings",
+        List.of(Field.id("subject"), Field.uuid("player"), Field.id("player_name"), Field.id("kind"), Field.id("mod_id"), Field.id("version"),
+            Field.id("file_name"), Field.number("first_seen"), Field.number("last_seen")), 2, List.of(List.of("player"), List.of("last_seen")),
+        r -> new Object[]{r.subject(), r.player(), r.playerName(), r.kind(), r.modId(), r.version(), r.fileName(), r.first(), r.last()},
+        v -> new SightingRecord((String) v[0], (java.util.UUID) v[1], (String) v[2], (String) v[3], (String) v[4], (String) v[5], (String) v[6],
+            (Long) v[7], (Long) v[8]));
+
+    /** Each player's last check. */
+    public static final RecordType<ReportRecord> REPORTS = new RecordType<>("reports", "reports",
+        List.of(Field.uuid("player"), Field.id("name"), Field.number("checked_at"), Field.id("result"), Field.number("rule_version"),
+            Field.id("companion"), Field.text("entries"), Field.text("actions")), 1, List.of(List.of("checked_at")),
+        r -> new Object[]{r.player(), r.name(), r.at(), r.result(), r.ruleVersion(), r.companion(), r.entries(), r.actions()},
+        v -> new ReportRecord((java.util.UUID) v[0], (String) v[1], (Long) v[2], (String) v[3], (Long) v[4], (String) v[5], (String) v[6],
+            (String) v[7]));
+
     /** Every data type, in migration order. */
-    public static final List<RecordType<?>> ALL = List.of(STATE);
+    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS);
 
     // ------------------------------------------------------------------
 

@@ -108,4 +108,59 @@ class StorageContractTest {
             assertEquals(1, backend.formatVersion());
         }
     }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void everyTypeKeepsEveryFieldIncludingEmptyOnes(final Variant variant) {
+        final java.util.List<Object> records = SampleData.all(3);
+        try (StorageBackend backend = this.open(variant)) {
+            SampleData.putAll(backend, records);
+        }
+        try (StorageBackend backend = this.open(variant)) {
+            for (final RecordType<?> type : RecordType.ALL) {
+                this.assertStored(backend, type, records);
+            }
+        }
+    }
+
+    private <R> void assertStored(final StorageBackend backend, final RecordType<R> type, final java.util.List<Object> records) {
+        final java.util.List<R> stored = backend.table(type).all().join();
+        final java.util.List<Object> expected = records.stream().filter(r -> SampleData.typeOf(r) == type).toList();
+        assertEquals(expected.size(), stored.size(), type.name());
+        for (final Object record : expected) {
+            @SuppressWarnings("unchecked") final R typed = (R) record;
+            assertEquals(Optional.of(typed), backend.table(type).find(type.keyOf(typed)).join(), type + " " + type.key(typed));
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void newestFirstAndOldOnesRemoved(final Variant variant) {
+        final java.util.UUID player = java.util.UUID.randomUUID();
+        try (StorageBackend backend = this.open(variant)) {
+            final Table<SightingRecord> table = backend.table(RecordType.SIGHTINGS);
+            final java.util.List<SightingRecord> all = new java.util.ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                all.add(new SightingRecord("mod:m" + i, player, "Steve", "mod", "m" + i, "1", "", 0, 100L * i));
+            }
+            table.putAll(all).join();
+            assertEquals(java.util.List.of(all.get(4), all.get(3)), table.newest("last_seen", 0, 2).join());
+            assertEquals(java.util.List.of(all.get(2)), table.newest("last_seen", 2, 1).join());
+            assertEquals(5, table.where("player", player).join().size());
+            assertEquals(5, table.where("player", player.toString()).join().size(), "UUIDs may be given as text");
+            assertEquals(2, table.removeOlderThan("last_seen", 200).join());
+            assertEquals(java.util.List.of(all.get(2), all.get(3), all.get(4)), table.all().join());
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void booleansAndNumbersAreFoundByValue(final Variant variant) {
+        try (StorageBackend backend = this.open(variant)) {
+            SampleData.putAll(backend, SampleData.all(4));
+            assertEquals(2, backend.table(RecordType.FILES).where("on_modrinth", true).join().size());
+            assertEquals(2, backend.table(RecordType.FILES).where("on_modrinth", false).join().size());
+            assertEquals(4, backend.table(RecordType.REPORTS).where("rule_version", 3L).join().size());
+        }
+    }
 }

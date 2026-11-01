@@ -55,13 +55,10 @@ class StorageMigratorTest {
 
     /** Fills a backend with {@code count} records of every type. Returns the number of records. */
     static long fill(final StorageBackend backend, final int count) {
-        final List<StateRecord> state = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            state.add(new StateRecord("test.value-" + i, "Wert ä'\"\n" + i));
-        }
-        backend.table(RecordType.STATE).putAll(state).join();
+        final List<Object> records = SampleData.all(count);
+        SampleData.putAll(backend, records);
         backend.flush().join();
-        return count;
+        return records.size();
     }
 
     private static void assertSameData(final StorageBackend source, final StorageBackend target) {
@@ -95,7 +92,7 @@ class StorageMigratorTest {
             assertSameData(source, target);
         }
         try (StorageBackend source = this.open(from, server, true)) {
-            assertEquals(7, source.count(RecordType.STATE).join(), "the source is untouched");
+            assertEquals(records, source.countAll().join(), "the source is untouched");
         }
     }
 
@@ -132,7 +129,7 @@ class StorageMigratorTest {
     void largeDataIsCopiedInBatches() throws Exception {
         final long records;
         try (StorageBackend writer = this.open(StorageType.SQLITE, Variant.SQLITE, false)) {
-            records = fill(writer, 1_234);
+            records = fill(writer, 160);
         }
         final AtomicInteger progressCalls = new AtomicInteger();
         try (StorageBackend source = this.open(StorageType.SQLITE, Variant.SQLITE, true);
@@ -140,7 +137,7 @@ class StorageMigratorTest {
             final StorageMigrator.Result result = new StorageMigrator(TestStorage.logger(), 100)
                 .migrate(source, target, (d, t) -> progressCalls.incrementAndGet(), () -> false);
             assertEquals(records, result.total());
-            assertTrue(progressCalls.get() >= 13, "progress per batch");
+            assertTrue(progressCalls.get() >= records / 100, "progress per batch");
             assertSameData(source, target);
         }
     }
@@ -148,7 +145,7 @@ class StorageMigratorTest {
     @Test
     void cancellingRollsTheTargetBack() throws Exception {
         try (StorageBackend writer = this.open(StorageType.YAML, Variant.SQLITE, false)) {
-            fill(writer, 300);
+            fill(writer, 40);
         }
         try (StorageBackend target = this.open(StorageType.SQLITE, Variant.SQLITE, false)) {
             target.table(RecordType.STATE).put(new StateRecord("only.in.target", "x")).join();
@@ -159,18 +156,18 @@ class StorageMigratorTest {
              StorageBackend target = this.open(StorageType.SQLITE, Variant.SQLITE, false)) {
             assertThrows(StorageException.class, () -> new StorageMigrator(TestStorage.logger(), 50)
                 .migrate(source, target, (d, t) -> batches.incrementAndGet(), () -> batches.get() >= 2));
-            assertEquals(1, target.count(RecordType.STATE).join(), "the target is back to what it had");
+            assertEquals(1, target.countAll().join(), "the target is back to what it had");
             assertTrue(target.table(RecordType.STATE).find("only.in.target").join().isPresent());
         }
         try (StorageBackend source = this.open(StorageType.YAML, Variant.SQLITE, true)) {
-            assertEquals(300, source.count(RecordType.STATE).join(), "the source is untouched");
+            assertEquals(40L * SampleData.one(0).size(), source.countAll().join(), "the source is untouched");
         }
     }
 
     @Test
     void cancellingAYamlTargetRestoresItsFiles() throws Exception {
         try (StorageBackend writer = this.open(StorageType.SQLITE, Variant.SQLITE, false)) {
-            fill(writer, 300);
+            fill(writer, 40);
         }
         final StateRecord existing = new StateRecord("only.in.target", "x");
         try (StorageBackend target = this.open(StorageType.YAML, Variant.SQLITE, false)) {
@@ -185,7 +182,7 @@ class StorageMigratorTest {
         }
         try (StorageBackend target = this.open(StorageType.YAML, Variant.SQLITE, false)) {
             final List<StateRecord> all = target.table(RecordType.STATE).all().join();
-            assertEquals(1, all.size(), "the file on disk was never touched");
+            assertEquals(1, target.countAll().join(), "the file on disk was never touched");
             TestStorage.assertSameRecord(RecordType.STATE, existing, all.getFirst());
         }
     }
