@@ -365,7 +365,7 @@ public final class PackUpdates {
         }
         out.append("**").append(title).append("**\n");
         for (final String line : lines) {
-            out.append("- ").append(line.replaceAll("[\\p{Cntrl}*_`\\[\\]<>]", "")).append('\n');
+            out.append("- ").append(line.replace(" -> ", " → ").replaceAll("[\\p{Cntrl}*_`\\[\\]<>]", "")).append('\n');
         }
         out.append('\n');
     }

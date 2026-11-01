@@ -15,15 +15,16 @@ of just kicking them.
 1. [Overview](#overview)
 2. [Installation](#installation)
 3. [How it works](#how-it-works)
-4. [Commands](#commands)
-5. [Permissions](#permissions)
-6. [Configuration](#configuration)
-7. [Storage](#storage)
-8. [Logging](#logging)
-9. [Messages & languages](#messages--languages)
-10. [Status & troubleshooting](#status--troubleshooting)
-11. [Upgrading](#upgrading)
-12. [For developers](#for-developers)
+4. [The modpack](#the-modpack)
+5. [Commands](#commands)
+6. [Permissions](#permissions)
+7. [Configuration](#configuration)
+8. [Storage](#storage)
+9. [Logging](#logging)
+10. [Messages & languages](#messages--languages)
+11. [Status & troubleshooting](#status--troubleshooting)
+12. [Upgrading](#upgrading)
+13. [For developers](#for-developers)
 
 ## Overview
 
@@ -32,7 +33,7 @@ Planned features (being built in stages):
 - A check during login, before the player enters the world, using a small Fabric companion mod.
 - Rules per Modrinth project (required, recommended, allowed, blocked), so mod updates need no staff work.
 - An approval queue for mods nobody has decided on yet, a report-only mode for the rollout, and player inspection.
-- Modpack import and export (`.mrpack`), update commands, and publishing to a Modrinth project.
+- A modpack that follows the rules: import and build `.mrpack` files, update commands, and uploads to your Modrinth project.
 - NoRisk Client support.
 
 ## Installation
@@ -118,6 +119,49 @@ Every change is logged with who made it ([Logging](#logging)) and shown with `/m
 What is stored per player: the mods and packs they were last seen with (for the approval queue), and
 their last check with its result (for inspecting support cases). See [Storage](#storage).
 
+## The modpack
+
+oModControl keeps a modpack that always fits the rules: every **required** project is in it as
+required, every **recommended** one as optional, plus the client mod (`pack.companion-project`).
+Each file is kept at one exact version; players are offered exactly those versions to download.
+
+**Getting your existing pack in:** put its `.mrpack` into `plugins/oModControl/import/` and run
+`/mods pack import <file>`. Every file Modrinth knows is taken at exactly the pack's version and its
+project becomes required (optional files: recommended). Server-only files are left out; files that
+aren't on Modrinth and overrides (configs) can't be imported and are counted, so you can decide on
+them in the queue. Importing the same pack again changes nothing.
+
+**Adding and removing:** decide on projects as usual (`/mods add`, the queue). Making a project
+required or recommended adds its newest version to the pack; removing the rule removes it. Each
+change raises the pack version (`1.0.0`, `1.0.1`, ...), and the contents before it are kept (the last
+10), so `/mods rollback` can go back.
+
+**Updates:** `/mods outdated` lists what has a newer version. `/mods update` (or `update <project>`)
+opens a dialog: tick the files and choose how strict the update is:
+
+| Strictness | What players notice |
+|---|---|
+| Optional | Nothing is refused; the client mod offers the new version |
+| After a grace period | Older versions are let in with a reminder for the chosen days, then refused |
+| Right away | Older versions are refused from the next login |
+
+The console (or a player who names it) gives the strictness as an argument:
+`/mods update all grace 7`. Pinned files (`/mods pin`) stay where they are unless named on their own.
+`/mods rollback` goes back to the contents before the last change and removes minimum versions that
+are newer than what the pack now holds, so nobody is refused for a version the pack doesn't have.
+
+**Uploading to Modrinth:** create the modpack project once on modrinth.com, then set
+`pack.modrinth.project`, `pack.modrinth.token` and `pack.fabric-loader`. Every update, rollback and
+version change is uploaded as a new version with a changelog of what changed; `/mods pack publish`
+uploads by hand (e.g. after an upload failed). With uploads set up, minimum versions are only set
+**after the upload worked**, so players are never asked for a version their launcher can't get yet.
+Without uploads, `/mods pack build` writes the file for you to upload yourself.
+
+**A new Minecraft version:** `/mods versioncheck 26.4` shows which files exist for it. When enough
+do, `/mods setversion 26.4` moves every file to its newest version for 26.4, leaves out the ones
+that don't exist yet, writes `check.game-version` and reloads. Nothing changes if a file couldn't be
+looked up.
+
 ## Commands
 
 | Command | Description | Permission |
@@ -138,6 +182,16 @@ their last check with its result (for inspecting support cases). See [Storage](#
 | `/mods inspect <player>` | A player's last check, under the current rules | `omodcontrol.admin.inspect` |
 | `/mods exempt <player> <minutes> [reason]` | Lets a player join without being refused (up to 60 minutes; longer needs `omodcontrol.admin.exempt-long`) | `omodcontrol.admin.exempt` |
 | `/mods unexempt <player>` | Ends an exemption | `omodcontrol.admin.exempt` |
+| `/mods pack` | What is in the modpack: version, files, Minecraft and Fabric Loader version, upload setup | `omodcontrol.admin.pack` |
+| `/mods pack build` | Writes the modpack file to `plugins/oModControl/packs/` | `omodcontrol.admin.pack` |
+| `/mods pack import <file>` | Imports a `.mrpack` from `plugins/oModControl/import/` | `omodcontrol.admin.pack` |
+| `/mods pack publish` | Uploads the modpack as it is now to your Modrinth project | `omodcontrol.admin.pack` |
+| `/mods outdated` | Lists modpack files that have a newer version on Modrinth | `omodcontrol.admin.pack` |
+| `/mods update [all\|<project>] [optional\|now\|grace <days>]` | Updates modpack files. Players get a dialog with checkboxes and how strict the update is; with a strictness (or from the console) it updates at once | `omodcontrol.admin.pack` |
+| `/mods pin <project>` / `/mods unpin <project>` | Keeps a file at its version: `update all` leaves it out | `omodcontrol.admin.pack` |
+| `/mods rollback [confirm]` | Goes back to the modpack before the last change (asks for confirmation) | `omodcontrol.admin.pack` |
+| `/mods versioncheck <game>` | Which modpack files exist for another Minecraft version | `omodcontrol.admin.pack` |
+| `/mods setversion <game> [confirm]` | Moves the modpack and the check to another Minecraft version (asks for confirmation) | `omodcontrol.admin.pack` |
 | `/mods history [page]` | Logged staff actions, newest first | `omodcontrol.admin.history` |
 
 Decisions are `required`, `recommended`, `allowed` and `blocked`. Player names also work for players
@@ -159,6 +213,7 @@ The console may use every command. Players only see the commands they have permi
 | `omodcontrol.admin.inspect` | `/mods rules`, `/mods inspect` | false |
 | `omodcontrol.admin.exempt` | `/mods exempt` (up to 60 minutes), `/mods unexempt` | false |
 | `omodcontrol.admin.exempt-long` | Exemptions longer than 60 minutes | false |
+| `omodcontrol.admin.pack` | The modpack and its updates: `/mods pack ...`, `outdated`, `update`, `pin`, `unpin`, `rollback`, `versioncheck`, `setversion` | false |
 | `omodcontrol.admin.history` | `/mods history` | false |
 | `omodcontrol.command.*` | All player commands | false |
 | `omodcontrol.admin.*` | All admin actions | false |
@@ -170,7 +225,7 @@ Recommended setup:
 |---|---|
 | Players | `omodcontrol.command.*` |
 | Support / moderators | `omodcontrol.command.*`, `omodcontrol.admin.inspect`, `omodcontrol.admin.exempt`, `omodcontrol.admin.history` |
-| Admins | `omodcontrol.*` |
+| Admins | `omodcontrol.*` (includes `omodcontrol.admin.pack`) |
 
 Only admins change rules; moderators can look at everything and let a player in for up to an hour.
 
@@ -191,6 +246,13 @@ Only admins change rules; moderators can look at everything and let a player in 
 | `check.loader` | `fabric` | `fabric` | Mod loader that downloads are for (only Fabric is supported) |
 | `check.pack-url` | `https://` link or `""` | `""` | Your modpack, shown to players without the client mod |
 | `modrinth.contact` | text, max 100 | `""` | How Modrinth can reach you (sent with every request, as Modrinth asks) |
+| `pack.name` | text, 1-64 | `Server modpack` | The modpack's name (and file name) |
+| `pack.summary` | text, max 256 | `""` | A short description in the pack |
+| `pack.fabric-loader` | version or `""` | `""` | The Fabric Loader version the pack names, e.g. `0.17.2`. Needed to build and upload it |
+| `pack.companion-project` | project id or URL name, or `""` | `""` | The oModControl client mod's Modrinth project; added to the pack as required |
+| `pack.modrinth.project` | project id or URL name, or `""` | `""` | Your modpack project on Modrinth that new pack versions are uploaded to |
+| `pack.modrinth.token` | text | `""` | A Modrinth personal access token with the "Create versions" scope. Never logged or shown |
+| `pack.modrinth.status` | `listed`, `unlisted` | `listed` | How uploaded versions appear on the project page |
 | `logging.files` | true/false | `true` | One line per staff action in `logs/YYYY-MM-DD.log` |
 | `logging.history` | true/false | `true` | Keep staff actions in the storage (`/mods history`) |
 | `logging.keep-days` | 0-36500 | `0` | Delete log files and history entries older than this; 0 keeps them forever |

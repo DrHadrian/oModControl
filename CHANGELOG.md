@@ -18,3 +18,9 @@ Supported: Paper and Folia 26.3.
   `omodcontrol.admin.rules`, `inspect`, `exempt`, `exempt-long` and `history`.
 - Logging of staff actions to daily log files and the history, `logging.*` settings, status line
   "Logging". Sightings older than 90 days are deleted daily.
+- The modpack: follows the required and recommended rules at exact versions, with pack versions
+  and the last 10 contents kept. `/mods pack`, `pack build` (.mrpack), `pack import`, `pack publish`,
+  `outdated`, `update` (dialog with checkboxes and strictness: optional, grace days, right away),
+  `pin`, `unpin`, `rollback`, `versioncheck`, `setversion`, permission `omodcontrol.admin.pack`,
+  `pack.*` settings, status line "Modpack". Uploads go to your Modrinth project; minimum versions
+  are only set once the upload worked.
