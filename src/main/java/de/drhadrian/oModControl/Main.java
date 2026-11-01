@@ -1,5 +1,10 @@
 package de.drhadrian.oModControl;
 
+import de.drhadrian.oModControl.check.CheckService;
+import de.drhadrian.oModControl.check.CheckSettings;
+import de.drhadrian.oModControl.check.FileLookup;
+import de.drhadrian.oModControl.check.Installs;
+import de.drhadrian.oModControl.check.LoginGate;
 import de.drhadrian.oModControl.command.ModsCommand;
 import de.drhadrian.oModControl.command.Permissions;
 import de.drhadrian.oModControl.command.StorageCommands;
@@ -11,9 +16,18 @@ import de.drhadrian.oModControl.health.DependenciesCheck;
 import de.drhadrian.oModControl.health.Diagnostics;
 import de.drhadrian.oModControl.health.HealthCheckRunner;
 import de.drhadrian.oModControl.health.LanguagesCheck;
+import de.drhadrian.oModControl.health.ModCheck;
 import de.drhadrian.oModControl.health.StorageCheck;
 import de.drhadrian.oModControl.health.VersionCheck;
 import de.drhadrian.oModControl.listener.PlayerListener;
+import de.drhadrian.oModControl.modrinth.Http;
+import de.drhadrian.oModControl.modrinth.HttpsModrinth;
+import de.drhadrian.oModControl.modrinth.ModrinthClient;
+import de.drhadrian.oModControl.protocol.Protocol;
+import de.drhadrian.oModControl.storage.FileRecord;
+import de.drhadrian.oModControl.storage.ProjectRecord;
+import de.drhadrian.oModControl.storage.RecordType;
+import de.drhadrian.oModControl.storage.StorageException;
 import de.drhadrian.oModControl.storage.StorageManager;
 import de.drhadrian.oModControl.storage.StorageSettings;
 import de.drhadrian.oModControl.storage.StorageType;
@@ -56,6 +70,10 @@ public class Main extends JavaPlugin {
     private List<ConfigProblem> configProblems = List.of();
     private boolean configReadable = true;
     private Diagnostics diagnostics;
+    private @Nullable Http modrinth;
+    private CheckService checks;
+    private LoginGate gate;
+    private final List<Threads.Repeating> tasks = new ArrayList<>();
     /** Where code runs (Paper and Folia); see {@link Threads}. */
     private final Threads threads = new Threads(this);
 
@@ -92,6 +110,8 @@ public class Main extends JavaPlugin {
             this.storage.lock(UNREADABLE_CONFIG);
         }
 
+        this.startChecks(this.config.check());
+
         this.dialogs = new Dialogs(this.getSLF4JLogger(), this.threads);
         this.getServer().getPluginManager().registerEvents(new PlayerListener(this.dialogs.open()), this);
         this.migrations = new StorageCommands(this, this.storage, this.dialogs, this.texts.format(), this.mainThread);
@@ -103,6 +123,71 @@ public class Main extends JavaPlugin {
         this.diagnostics = new Diagnostics(this, NAMESPACE, "/" + ModsCommand.ROOT + " status", this.healthChecks());
         this.getSLF4JLogger().info(this.getPluginMeta().getName() + " " + this.getPluginMeta().getVersion() + " enabled.");
         this.diagnostics.startup();
+    }
+
+    /** How often the downloads for required and recommended mods are looked up again. */
+    private static final long INSTALLS_REFRESH_MILLIS = 60 * 60_000L;
+
+    /** The Modrinth connection; tests replace it with a fake. */
+    protected Http createModrinthHttp(final CheckSettings settings) {
+        return new HttpsModrinth(this.getPluginMeta().getVersion(), settings.contact());
+    }
+
+    /**
+     * The mod check: Modrinth lookups, rules from the storage, and the login gate listening on the
+     * client mod's channel during the configuration phase.
+     */
+    private void startChecks(final CheckSettings settings) {
+        final Http http = this.createModrinthHttp(settings);
+        this.modrinth = http;
+        final ModrinthClient client = new ModrinthClient(http);
+        final StorageManager store = this.storage;
+        final org.slf4j.Logger logger = this.getSLF4JLogger();
+        final FileLookup lookup = new FileLookup(client, new FileLookup.Sink() {
+            @Override
+            public void files(final List<FileRecord> records) {
+                if (store.writable()) {
+                    store.table(RecordType.FILES).putAll(records).exceptionally(e -> {
+                        logger.warn("Could not save what Modrinth said about " + records.size() + " files: " + StorageException.reason(e));
+                        return null;
+                    });
+                }
+            }
+
+            @Override
+            public void projects(final List<ProjectRecord> records) {
+                if (store.writable()) {
+                    store.table(RecordType.PROJECTS).putAll(records).exceptionally(e -> {
+                        logger.warn("Could not save " + records.size() + " project names: " + StorageException.reason(e));
+                        return null;
+                    });
+                }
+            }
+        }, System::currentTimeMillis, logger);
+        this.checks = new CheckService(this.storage, lookup, new Installs(client, logger), settings, System::currentTimeMillis, logger);
+        this.checks.load();
+        this.gate = new LoginGate(this, this.checks, System::currentTimeMillis, logger);
+        this.getServer().getPluginManager().registerEvents(this.gate, this);
+        this.getServer().getMessenger().registerOutgoingPluginChannel(this, Protocol.CHANNEL);
+        this.getServer().getMessenger().registerIncomingPluginChannel(this, Protocol.CHANNEL, this.gate);
+        final CheckService service = this.checks;
+        this.tasks.add(this.threads.asyncTimer(() -> {
+            try {
+                service.refreshInstalls();
+            } catch (final RuntimeException e) {
+                logger.error("Error while looking up the downloads for required mods", e);
+            }
+        }, INSTALLS_REFRESH_MILLIS, INSTALLS_REFRESH_MILLIS));
+    }
+
+    /** The mod check (for commands and tests). */
+    public CheckService checks() {
+        return this.checks;
+    }
+
+    /** The login gate (for tests). */
+    public LoginGate gate() {
+        return this.gate;
     }
 
     private Format format() {
@@ -117,6 +202,7 @@ public class Main extends JavaPlugin {
         runner.register(new StorageCheck(NAMESPACE, this.storage));
         runner.register(new LanguagesCheck(NAMESPACE, this.translations));
         runner.register(new ConfigCheck(NAMESPACE, () -> this.configProblems));
+        runner.register(new ModCheck(NAMESPACE, this.checks, System::currentTimeMillis));
         runner.register(new DependenciesCheck(NAMESPACE, this.getClass().getClassLoader(), () -> {
             final StorageSettings settings = this.storage.settings();
             return settings == null ? StorageType.SQLITE : settings.type();
@@ -169,6 +255,16 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        for (final Threads.Repeating task : this.tasks) {
+            task.cancel();
+        }
+        this.tasks.clear();
+        this.getServer().getMessenger().unregisterIncomingPluginChannel(this);
+        this.getServer().getMessenger().unregisterOutgoingPluginChannel(this);
+        if (this.modrinth != null) {
+            this.modrinth.close();
+            this.modrinth = null;
+        }
         if (this.dialogs != null) {
             this.dialogs.open().closeAll();
         }
@@ -221,6 +317,10 @@ public class Main extends JavaPlugin {
         this.config = loaded.config();
         this.translations.load(this.config.prefixName());
         this.texts.format(this.format());
+        if (this.modrinth instanceof final HttpsModrinth https) {
+            https.contact(this.config.check().contact());
+        }
+        this.checks.settings(this.config.check());
         this.reopenStorage(loaded.storage(), false);
     }
 
@@ -245,6 +345,8 @@ public class Main extends JavaPlugin {
         if (force) {
             this.storage.close();
         }
-        this.storage.reopen(settings);
+        if (this.storage.reopen(settings)) {
+            this.checks.load(); // the rules and known files of the (new) storage
+        }
     }
 }

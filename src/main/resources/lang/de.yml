@@ -45,6 +45,18 @@ omodcontrol:
     status: "Zeigt Status und Diagnose des Plugins."
     storage: "Kopiert alle Daten in einen anderen Speichertyp."
 
+  # Der Trennbildschirm, wenn die Mod-Prüfung ein Betreten ablehnt (kein Chat: ohne Präfix)
+  kick:
+    missing: "<error>Dieser Server prüft die Mods, mit denen du spielst.</error><newline><newline>Installiere die oModControl-Client-Mod oder unser Modpack, in dem sie enthalten ist, und betritt den Server dann erneut.<pack>"
+    pack: "<newline><newline><muted>Modpack:</muted> <url>"
+    fix: "<warn>Deine Mods brauchen eine Änderung, bevor du beitreten kannst.</warn><newline><list><newline><newline><muted>Das oModControl-Fenster in deinem Spiel hilft dir dabei.</muted>"
+    blocked: "<error>Eine Datei in deinem Spiel wurde verändert und ist hier nicht erlaubt.</error><newline><newline><muted>Lade deine Mods neu von Modrinth oder aus unserem Modpack herunter. Wenn du glaubst, dass das ein Fehler ist, melde dich beim Team.</muted>"
+    error: "<error>Deine Mods konnten nicht geprüft werden.</error><newline><newline><muted>Bitte versuche es gleich noch einmal. Wenn das öfter passiert, aktualisiere die oModControl-Client-Mod oder melde dich beim Team.</muted>"
+    line-install: "<separator>• </separator><hl><name></hl> installieren"
+    line-update: "<separator>• </separator><hl><name></hl> aktualisieren"
+    line-remove: "<separator>• </separator><hl><name></hl> entfernen"
+    line-more: "<muted>und <count> weitere</muted>"
+
   # Speichermigration (gemeinsam)
   storage:
     same-type: "<prefix><error>Quell- und Zielspeicher sind gleich."
@@ -77,6 +89,7 @@ omodcontrol:
       languages: "Sprachdateien"
       config: "Konfiguration"
       dependencies: "Abhängigkeiten"
+      mods: "Mod-Prüfung"
     no-problems: "Keine Probleme"
     problems-one: "1 Problem"
     problems: "<count> Probleme"
@@ -105,6 +118,11 @@ omodcontrol:
     dependencies-missing: "<names> fehlt, wird für <type> gebraucht"
     dependencies-optional: "<names> fehlt, nur für eine Migration dorthin nötig"
     see-log: "siehe Server-Log"
+    check-value: "<rules> Regeln · <files> bekannte Dateien"
+    check-report-only: "Nur-Bericht-Modus: niemand wird abgelehnt"
+    check-off: "aus, solange der Speicher gesperrt ist"
+    check-modrinth: "Modrinth: <reason>"
+    check-downloads: "Downloads fehlen: <problems>"
 
   # Formatierung von Werten (gemeinsam)
   format:

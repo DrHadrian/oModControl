@@ -1,5 +1,6 @@
 package de.drhadrian.oModControl.config;
 
+import de.drhadrian.oModControl.check.CheckSettings;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.slf4j.Logger;
 
@@ -9,9 +10,10 @@ import java.util.List;
  * Snapshot of config.yml values. Rebuilt on reload.
  *
  * @param prefixName display name in the chat prefix ({@code Mods »}); plain text
+ * @param check      the mod check's settings
  * @param problems   invalid values found while loading, for the status check
  */
-public record PluginConfig(String prefixName, List<ConfigProblem> problems) {
+public record PluginConfig(String prefixName, CheckSettings check, List<ConfigProblem> problems) {
 
     public static final String DEFAULT_PREFIX = "Mods";
     /** Longest prefix name (it starts every chat message). */
@@ -32,6 +34,7 @@ public record PluginConfig(String prefixName, List<ConfigProblem> problems) {
             r.problem("prefix-name", prefixName, "1 to " + MAX_PREFIX + " characters", DEFAULT_PREFIX);
             prefixName = DEFAULT_PREFIX;
         }
-        return new PluginConfig(prefixName, r.problems());
+        final CheckSettings check = CheckSettings.load(r);
+        return new PluginConfig(prefixName, check, r.problems());
     }
 }

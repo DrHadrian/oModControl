@@ -45,6 +45,18 @@ omodcontrol:
     status: "Shows the plugin's status and diagnostics."
     storage: "Copies all data to another storage type."
 
+  # The disconnect screen when the mod check refuses a login (not chat: no prefix)
+  kick:
+    missing: "<error>This server checks the mods you play with.</error><newline><newline>Install the oModControl client mod, or our modpack that includes it, then join again.<pack>"
+    pack: "<newline><newline><muted>Modpack:</muted> <url>"
+    fix: "<warn>Your mods need a change before you can join.</warn><newline><list><newline><newline><muted>The oModControl window in your game helps you fix this.</muted>"
+    blocked: "<error>A file in your game was changed and isn't allowed here.</error><newline><newline><muted>Download your mods again from Modrinth or our modpack. If you think this is a mistake, contact the staff.</muted>"
+    error: "<error>Your mods couldn't be checked.</error><newline><newline><muted>Please try again in a moment. If it keeps happening, update the oModControl client mod or contact the staff.</muted>"
+    line-install: "<separator>• </separator>Install <hl><name></hl>"
+    line-update: "<separator>• </separator>Update <hl><name></hl>"
+    line-remove: "<separator>• </separator>Remove <hl><name></hl>"
+    line-more: "<muted>and <count> more</muted>"
+
   # Storage migration (shared)
   storage:
     same-type: "<prefix><error>Source and target storage are the same."
@@ -77,6 +89,7 @@ omodcontrol:
       languages: "Language files"
       config: "Config"
       dependencies: "Dependencies"
+      mods: "Mod check"
     no-problems: "No problems"
     problems-one: "1 problem"
     problems: "<count> problems"
@@ -105,6 +118,11 @@ omodcontrol:
     dependencies-missing: "<names> missing, needed for <type>"
     dependencies-optional: "<names> missing, only needed to migrate to it"
     see-log: "see the server log"
+    check-value: "<rules> rules · <files> known files"
+    check-report-only: "report-only mode: nobody is refused"
+    check-off: "off while the storage is locked"
+    check-modrinth: "Modrinth: <reason>"
+    check-downloads: "downloads missing: <problems>"
 
   # Value formatting (shared)
   format:

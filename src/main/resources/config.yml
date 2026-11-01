@@ -38,3 +38,27 @@ storage:
     allow-public-key-retrieval: true
     # Extra MySQL driver options, e.g.  characterEncoding: utf8
     properties: {}
+
+check:
+  # Mods no rule covers yet: "block" (the player has to remove them until staff allow them) or "allow".
+  # Either way they show up in /mods queue for staff to decide.
+  unlisted-mods: block
+  # The same for resource packs and shader packs.
+  unlisted-packs: allow
+  # How long a login waits for the client mod's answer before it counts as not installed (1-30 seconds).
+  timeout-seconds: 5
+  # How long a login waits for Modrinth (1-20 seconds). Files Modrinth couldn't be asked about in time are
+  # let in and checked again on the player's next login.
+  lookup-seconds: 3
+  # Check and record everyone, but never refuse anyone: for the first days, to fill /mods queue before it counts.
+  report-only: false
+  # The Minecraft version and mod loader that downloads (required mods, updates) are for.
+  game-version: "26.3"
+  loader: fabric
+  # Where players get the server's modpack, shown when the client mod is missing (https:// link or "").
+  pack-url: ""
+
+modrinth:
+  # How Modrinth can reach you if something goes wrong, e.g. an e-mail address or your server's website
+  # (sent with every request, as Modrinth asks; optional).
+  contact: ""

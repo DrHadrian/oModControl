@@ -27,12 +27,19 @@ public final class HttpsModrinth implements Http {
     private static final Duration REQUEST = Duration.ofSeconds(15);
 
     private final HttpClient client;
-    private final String userAgent;
+    private final String pluginVersion;
+    private volatile String userAgent;
 
     /** @param contact how Modrinth can reach the server's admins (config modrinth.contact), may be empty */
     public HttpsModrinth(final String pluginVersion, final String contact) {
         this.client = HttpClient.newBuilder().connectTimeout(CONNECT).followRedirects(HttpClient.Redirect.NORMAL).build();
+        this.pluginVersion = pluginVersion;
         this.userAgent = userAgent(pluginVersion, contact);
+    }
+
+    /** Takes a new contact (after a reload). */
+    public void contact(final String contact) {
+        this.userAgent = userAgent(this.pluginVersion, contact);
     }
 
     /** {@code DrHadrian/oModControl/<version> (<contact>)}, without characters a header can't carry. */
