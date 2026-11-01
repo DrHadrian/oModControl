@@ -78,6 +78,17 @@ class CheckerTest {
     }
 
     @Test
+    void theClientModItselfIsAlwaysAllowed() {
+        this.unknownMod(4, Checker.COMPANION, "0.1.0");
+        final Checker.Evaluation e = this.evaluate();
+        assertEquals(Protocol.Result.OK, e.result(), "never blocked as unlisted, though unlisted mods are blocked");
+        assertEquals(Checker.Source.BUILT_IN, e.findings().getFirst().source());
+        assertEquals(List.of(), e.unlisted(), "and never queued");
+        this.rule("file:" + hash(4), Decision.BLOCKED);
+        assertEquals(Protocol.Result.OK, this.evaluate().result(), "no rule can lock players out by blocking it");
+    }
+
+    @Test
     void aModWithoutFileThatIsntBuiltInIsUnlisted() {
         this.entries.add(new Entry(Entry.Kind.MOD, "sneaky", "1", "", null, ""));
         final Checker.Evaluation e = this.evaluate();

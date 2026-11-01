@@ -35,6 +35,14 @@ public final class Checker {
     /** Mods every Fabric client reports without a file of its own. */
     public static final Set<String> BUILT_IN = Set.of("minecraft", "java", "fabricloader");
 
+    /**
+     * The mod id of the oModControl client mod, which reports itself like every other mod. It is
+     * always allowed, whichever file it comes in: a jar that only claims this id can't run beside the
+     * real one (Fabric refuses two mods with the same id), and one that replaces it controls the
+     * report anyway.
+     */
+    public static final String COMPANION = "omodcontrol";
+
     private Checker() {
     }
 
@@ -197,6 +205,9 @@ public final class Checker {
     }
 
     private static Finding decide(final Input in, final Entry entry) {
+        if (entry.kind() == Entry.Kind.MOD && COMPANION.equals(entry.id()) && !entry.nested()) {
+            return new Finding(entry, null, Source.BUILT_IN, Outcome.OK);
+        }
         final String hash = entry.sha512();
         if (hash == null) {
             if (entry.nested()) {
