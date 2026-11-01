@@ -173,8 +173,13 @@ public final class ModrinthClient {
     }
 
     private static JsonElement parse(final String body, final String what) {
+        // Gson parses leniently (a bare word is a string), so an error page must be caught before parsing.
+        final String trimmed = body.strip();
+        if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
+            throw new CompletionException(new ModrinthException("Modrinth's answer while " + what + " isn't JSON"));
+        }
         try {
-            return JsonParser.parseString(body);
+            return JsonParser.parseString(trimmed);
         } catch (final JsonParseException e) {
             throw new CompletionException(new ModrinthException("Modrinth's answer while " + what + " isn't JSON", e));
         }
