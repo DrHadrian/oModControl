@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.config.ConfigDefaultsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T22:05:04.575Z" hostname="runnervmnwato" time="0.31">
+  <properties/>
+  <testcase name="bundledConfigLoadsWithoutWarnings()" classname="de.drhadrian.oModControl.config.ConfigDefaultsTest" time="0.045"/>
+  <testcase name="bundledConfigIsAtTheCurrentVersion()" classname="de.drhadrian.oModControl.config.ConfigDefaultsTest" time="0.053"/>
+  <testcase name="invalidValuesFallBackToTheDefaultWithAWarning()" classname="de.drhadrian.oModControl.config.ConfigDefaultsTest" time="0.051"/>
+  <testcase name="thePluginStartsWithoutConfigProblems()" classname="de.drhadrian.oModControl.config.ConfigDefaultsTest" time="0.047"/>
+  <testcase name="defaultsAreTheDocumentedOnes()" classname="de.drhadrian.oModControl.config.ConfigDefaultsTest" time="0.048"/>
+  <testcase name="freshCopyNeedsNoUpdate(Path)" classname="de.drhadrian.oModControl.config.ConfigDefaultsTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
