@@ -44,6 +44,7 @@ omodcontrol:
     reload: "Reloads the configuration and language files."
     status: "Shows the plugin's status and diagnostics."
     storage: "Copies all data to another storage type."
+    history: "Shows the logged staff actions."
 
   # The disconnect screen when the mod check refuses a login (not chat: no prefix)
   kick:
@@ -56,6 +57,15 @@ omodcontrol:
     line-update: "<separator>• </separator>Update <hl><name></hl>"
     line-remove: "<separator>• </separator>Remove <hl><name></hl>"
     line-more: "<muted>and <count> more</muted>"
+
+  # /mods history
+  history:
+    header: "<prefix><primary>History</primary> <muted>page <page>"
+    line: "<separator>  • </separator><muted><time></muted> <hl><action></hl> <muted>by</muted> <hl><actor></hl> <target><muted><details>"
+    target: "<muted>for</muted> <hl><player></hl> "
+    more: "<muted>More: <command>"
+    empty: "<prefix><muted>Nothing has been logged yet."
+    no-page: "<prefix><muted>There is nothing on this page."
 
   # Storage migration (shared)
   storage:
@@ -90,6 +100,7 @@ omodcontrol:
       config: "Config"
       dependencies: "Dependencies"
       mods: "Mod check"
+      logging: "Logging"
     no-problems: "No problems"
     problems-one: "1 problem"
     problems: "<count> problems"
@@ -123,6 +134,12 @@ omodcontrol:
     check-off: "off while the storage is locked"
     check-modrinth: "Modrinth: <reason>"
     check-downloads: "downloads missing: <problems>"
+    logging-files: "log files"
+    logging-history: "history"
+    logging-forever: "kept forever"
+    logging-days: "kept <days> days"
+    logging-off: "off"
+    logging-off-reason: "staff actions aren't logged anywhere"
 
   # Value formatting (shared)
   format:

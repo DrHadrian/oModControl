@@ -37,7 +37,9 @@ final class SampleData {
             new SightingRecord("file:" + hash, player, "Stéve_" + i, "mod", "sodium", "0.7." + i, "sodium.jar", 1_000L + i, 2_000L + i),
             new SightingRecord("mod:fabric-api-base", player, "Stéve_" + i, "mod", "fabric-api-base", "0.4", "", 1_000L, 3_000L + i),
             new ReportRecord(player, "Stéve_" + i, 5_000L + i, odd ? "fix" : "ok", 3L, "0.1.0", "mod\tsodium\t0.7\tsodium.jar\t" + hash + "\t\n",
-                odd ? "" : "install\tSodium"));
+                odd ? "" : "install\tSodium"),
+            new HistoryRecord(new UUID(7, i), 9_000L + i, "RULE_SET", odd ? "#oModControl" : "Stéve", odd ? null : player, odd ? "" : "Alex",
+                odd ? null : new UUID(8, i), "subject=project:AANobb" + i + " decision=\"required\""));
     }
 
     /** Puts every record into its table. */
@@ -59,6 +61,7 @@ final class SampleData {
             case ProjectRecord r -> RecordType.PROJECTS;
             case SightingRecord r -> RecordType.SIGHTINGS;
             case ReportRecord r -> RecordType.REPORTS;
+            case HistoryRecord r -> RecordType.HISTORY;
             default -> throw new IllegalArgumentException(record.getClass().getName());
         };
     }

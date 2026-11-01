@@ -35,6 +35,9 @@ permissions:
   omodcontrol.admin.storage:
     description: "Use /mods storage migrate (copy all data to another storage type)."
     default: false
+  omodcontrol.admin.history:
+    description: "Use /mods history (the logged staff actions)."
+    default: false
   omodcontrol.command.*:
     description: "All player commands."
     default: false
@@ -49,6 +52,7 @@ permissions:
       omodcontrol.admin.reload: true
       omodcontrol.admin.status: true
       omodcontrol.admin.storage: true
+      omodcontrol.admin.history: true
   omodcontrol.*:
     description: "Everything in oModControl."
     default: false

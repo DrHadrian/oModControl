@@ -63,3 +63,13 @@ modrinth:
   # How Modrinth can reach you if something goes wrong, e.g. an e-mail address or your server's website
   # (sent with every request, as Modrinth asks; optional).
   contact: ""
+
+# Staff actions (rule changes, exemptions, ...) are logged. oModControl changes no blocks and moves no
+# items, so nothing goes to CoreProtect.
+logging:
+  # Write one line per action to plugins/oModControl/logs/YYYY-MM-DD.log.
+  files: true
+  # Keep a history of actions in the storage (shown with /mods history).
+  history: true
+  # Delete log files and history entries older than this many days; 0 keeps them forever.
+  keep-days: 0

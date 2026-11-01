@@ -44,6 +44,7 @@ omodcontrol:
     reload: "Lädt die Konfiguration und die Sprachdateien neu."
     status: "Zeigt Status und Diagnose des Plugins."
     storage: "Kopiert alle Daten in einen anderen Speichertyp."
+    history: "Zeigt die protokollierten Team-Aktionen."
 
   # Der Trennbildschirm, wenn die Mod-Prüfung ein Betreten ablehnt (kein Chat: ohne Präfix)
   kick:
@@ -56,6 +57,15 @@ omodcontrol:
     line-update: "<separator>• </separator><hl><name></hl> aktualisieren"
     line-remove: "<separator>• </separator><hl><name></hl> entfernen"
     line-more: "<muted>und <count> weitere</muted>"
+
+  # /mods history
+  history:
+    header: "<prefix><primary>Verlauf</primary> <muted>Seite <page>"
+    line: "<separator>  • </separator><muted><time></muted> <hl><action></hl> <muted>von</muted> <hl><actor></hl> <target><muted><details>"
+    target: "<muted>für</muted> <hl><player></hl> "
+    more: "<muted>Mehr: <command>"
+    empty: "<prefix><muted>Es wurde noch nichts protokolliert."
+    no-page: "<prefix><muted>Auf dieser Seite ist nichts."
 
   # Speichermigration (gemeinsam)
   storage:
@@ -90,6 +100,7 @@ omodcontrol:
       config: "Konfiguration"
       dependencies: "Abhängigkeiten"
       mods: "Mod-Prüfung"
+      logging: "Protokoll"
     no-problems: "Keine Probleme"
     problems-one: "1 Problem"
     problems: "<count> Probleme"
@@ -123,6 +134,12 @@ omodcontrol:
     check-off: "aus, solange der Speicher gesperrt ist"
     check-modrinth: "Modrinth: <reason>"
     check-downloads: "Downloads fehlen: <problems>"
+    logging-files: "Logdateien"
+    logging-history: "Verlauf"
+    logging-forever: "für immer behalten"
+    logging-days: "<days> Tage behalten"
+    logging-off: "aus"
+    logging-off-reason: "Team-Aktionen werden nirgends protokolliert"
 
   # Formatierung von Werten (gemeinsam)
   format:

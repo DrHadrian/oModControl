@@ -5,6 +5,7 @@ import de.drhadrian.oModControl.check.CheckSettings;
 import de.drhadrian.oModControl.check.FileLookup;
 import de.drhadrian.oModControl.check.Installs;
 import de.drhadrian.oModControl.check.LoginGate;
+import de.drhadrian.oModControl.command.HistoryCommands;
 import de.drhadrian.oModControl.command.ModsCommand;
 import de.drhadrian.oModControl.command.Permissions;
 import de.drhadrian.oModControl.command.StorageCommands;
@@ -16,10 +17,13 @@ import de.drhadrian.oModControl.health.DependenciesCheck;
 import de.drhadrian.oModControl.health.Diagnostics;
 import de.drhadrian.oModControl.health.HealthCheckRunner;
 import de.drhadrian.oModControl.health.LanguagesCheck;
+import de.drhadrian.oModControl.health.LoggingCheck;
 import de.drhadrian.oModControl.health.ModCheck;
 import de.drhadrian.oModControl.health.StorageCheck;
 import de.drhadrian.oModControl.health.VersionCheck;
 import de.drhadrian.oModControl.listener.PlayerListener;
+import de.drhadrian.oModControl.log.ActionLog;
+import de.drhadrian.oModControl.log.LogFiles;
 import de.drhadrian.oModControl.modrinth.Http;
 import de.drhadrian.oModControl.modrinth.HttpsModrinth;
 import de.drhadrian.oModControl.modrinth.ModrinthClient;
@@ -73,6 +77,7 @@ public class Main extends JavaPlugin {
     private @Nullable Http modrinth;
     private CheckService checks;
     private LoginGate gate;
+    private ActionLog actions;
     private final List<Threads.Repeating> tasks = new ArrayList<>();
     /** Where code runs (Paper and Folia); see {@link Threads}. */
     private final Threads threads = new Threads(this);
@@ -110,12 +115,24 @@ public class Main extends JavaPlugin {
             this.storage.lock(UNREADABLE_CONFIG);
         }
 
+        this.actions = new ActionLog(new LogFiles(new File(this.getDataFolder(), "logs"), ZoneId.systemDefault(), this.getSLF4JLogger()),
+            this.storage, this.config.logging(), ZoneId.systemDefault(), System::currentTimeMillis, this.getSLF4JLogger());
+        final ActionLog log = this.actions;
+        // Once at startup (async), then once a day.
+        this.tasks.add(this.threads.asyncTimer(() -> {
+            try {
+                log.prune();
+            } catch (final RuntimeException e) {
+                this.getSLF4JLogger().error("Error while deleting old logs", e);
+            }
+        }, 30_000L, 24 * 60 * 60_000L));
         this.startChecks(this.config.check());
 
         this.dialogs = new Dialogs(this.getSLF4JLogger(), this.threads);
         this.getServer().getPluginManager().registerEvents(new PlayerListener(this.dialogs.open()), this);
         this.migrations = new StorageCommands(this, this.storage, this.dialogs, this.texts.format(), this.mainThread);
-        this.command = new ModsCommand(this, this.migrations, this.threads);
+        final HistoryCommands history = new HistoryCommands(this.storage, this.texts, this.mainThread, this.getSLF4JLogger());
+        this.command = new ModsCommand(this, this.migrations, history, this.threads);
         final ModsCommand tree = this.command;
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
             event.registrar().register(tree.build(), "Client mod control: required, allowed and blocked mods."));
@@ -185,6 +202,11 @@ public class Main extends JavaPlugin {
         return this.checks;
     }
 
+    /** The staff action log. */
+    public ActionLog actions() {
+        return this.actions;
+    }
+
     /** The login gate (for tests). */
     public LoginGate gate() {
         return this.gate;
@@ -203,6 +225,7 @@ public class Main extends JavaPlugin {
         runner.register(new LanguagesCheck(NAMESPACE, this.translations));
         runner.register(new ConfigCheck(NAMESPACE, () -> this.configProblems));
         runner.register(new ModCheck(NAMESPACE, this.checks, System::currentTimeMillis));
+        runner.register(new LoggingCheck(NAMESPACE, () -> this.actions.settings()));
         runner.register(new DependenciesCheck(NAMESPACE, this.getClass().getClassLoader(), () -> {
             final StorageSettings settings = this.storage.settings();
             return settings == null ? StorageType.SQLITE : settings.type();
@@ -265,6 +288,9 @@ public class Main extends JavaPlugin {
             this.modrinth.close();
             this.modrinth = null;
         }
+        if (this.actions != null) {
+            this.actions.files().close(); // writes every queued line first
+        }
         if (this.dialogs != null) {
             this.dialogs.open().closeAll();
         }
@@ -321,6 +347,7 @@ public class Main extends JavaPlugin {
             https.contact(this.config.check().contact());
         }
         this.checks.settings(this.config.check());
+        this.actions.settings(this.config.logging());
         this.reopenStorage(loaded.storage(), false);
     }
 

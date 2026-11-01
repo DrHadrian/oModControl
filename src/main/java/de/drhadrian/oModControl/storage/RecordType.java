@@ -67,8 +67,16 @@ public final class RecordType<R> {
         v -> new ReportRecord((java.util.UUID) v[0], (String) v[1], (Long) v[2], (String) v[3], (Long) v[4], (String) v[5], (String) v[6],
             (String) v[7]));
 
+    /** Logged staff actions ({@code /mods history}). */
+    public static final RecordType<HistoryRecord> HISTORY = new RecordType<>("history entries", "history",
+        List.of(Field.uuid("id"), Field.number("at"), Field.id("action"), Field.id("actor_name"), Field.uuid("actor_id").optional(),
+            Field.id("target_name"), Field.uuid("target_id").optional(), Field.text("details")), 1, List.of(List.of("at")),
+        r -> new Object[]{r.id(), r.at(), r.action(), r.actorName(), r.actorId(), r.targetName(), r.targetId(), r.details()},
+        v -> new HistoryRecord((java.util.UUID) v[0], (Long) v[1], (String) v[2], (String) v[3], (java.util.UUID) v[4], (String) v[5],
+            (java.util.UUID) v[6], (String) v[7]));
+
     /** Every data type, in migration order. */
-    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS);
+    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS, HISTORY);
 
     // ------------------------------------------------------------------
 

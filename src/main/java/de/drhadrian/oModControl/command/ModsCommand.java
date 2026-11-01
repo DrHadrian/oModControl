@@ -33,11 +33,13 @@ public final class ModsCommand {
 
     private final Main plugin;
     private final StorageCommands storage;
+    private final HistoryCommands history;
     private final Threads threads;
 
-    public ModsCommand(final Main plugin, final StorageCommands storage, final Threads threads) {
+    public ModsCommand(final Main plugin, final StorageCommands storage, final HistoryCommands history, final Threads threads) {
         this.plugin = plugin;
         this.storage = storage;
+        this.history = history;
         this.threads = threads;
     }
 
@@ -57,7 +59,8 @@ public final class ModsCommand {
                 .executes(this.safe(ctx -> this.plugin.reload(ctx.getSource().getSender()) ? Command.SINGLE_SUCCESS : 0)))
             .then(Commands.literal("status").requires(has(Permissions.STATUS))
                 .executes(this.safe(ctx -> this.status(ctx.getSource().getSender()))))
-            .then(this.storage.tree(this::safe));
+            .then(this.storage.tree(this::safe))
+            .then(this.history.tree(this::safe));
         return root.build();
     }
 
@@ -112,6 +115,7 @@ public final class ModsCommand {
         new HelpEntry("version", "version", Permissions.VERSION),
         new HelpEntry("reload", "reload", Permissions.RELOAD),
         new HelpEntry("status", "status", Permissions.STATUS),
+        new HelpEntry("history [page]", "history", Permissions.HISTORY),
         new HelpEntry("storage migrate <from> <to>", "storage", Permissions.STORAGE));
 
     /** {@code /mods} without arguments: the help list, with the same permission check as {@code help}. */
