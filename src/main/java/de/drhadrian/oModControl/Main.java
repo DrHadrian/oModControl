@@ -27,6 +27,7 @@ import de.drhadrian.oModControl.health.LoggingCheck;
 import de.drhadrian.oModControl.health.ModCheck;
 import de.drhadrian.oModControl.health.ModpackCheck;
 import de.drhadrian.oModControl.pack.PackCommands;
+import de.drhadrian.oModControl.pack.PackImport;
 import de.drhadrian.oModControl.pack.PackService;
 import de.drhadrian.oModControl.health.StorageCheck;
 import de.drhadrian.oModControl.health.VersionCheck;
@@ -157,8 +158,9 @@ public class Main extends JavaPlugin {
         // The pack follows every rule change, and catches up once after startup.
         this.ruleService.afterChange(pack::sync);
         this.mainThread.execute(pack::sync);
-        final PackCommands packCommands = new PackCommands(this.packs, this.checks, new File(this.getDataFolder(), "packs"), this.texts, this.async,
-            this.getSLF4JLogger());
+        final PackImport importer = new PackImport(this.packs, this.ruleService, this.modrinthClient, this.actions, this.async, this.mainThread);
+        final PackCommands packCommands = new PackCommands(this.packs, this.checks, importer, new File(this.getDataFolder(), "packs"),
+            new File(this.getDataFolder(), "import"), this.texts, this.async, this.getSLF4JLogger());
         final RuleCommands rules = new RuleCommands(this.ruleService, this.checks, this.modrinthClient, this.dialogs, this.texts, this.mainThread,
             System::currentTimeMillis, this.getSLF4JLogger());
         final ExemptService exempts = new ExemptService(this.checks, this.storage, this.actions, System::currentTimeMillis, this.getSLF4JLogger());

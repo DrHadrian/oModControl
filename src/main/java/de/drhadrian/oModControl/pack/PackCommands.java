@@ -1,9 +1,12 @@
 package de.drhadrian.oModControl.pack;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.drhadrian.oModControl.check.CheckService;
 import de.drhadrian.oModControl.command.Permissions;
+import de.drhadrian.oModControl.log.Actor;
+import de.drhadrian.oModControl.modrinth.ModrinthException;
 import de.drhadrian.oModControl.storage.PackFileRecord;
 import de.drhadrian.oModControl.text.Msg;
 import de.drhadrian.oModControl.text.Texts;
@@ -33,17 +36,24 @@ public final class PackCommands {
 
     private final PackService packs;
     private final CheckService checks;
+    private final PackImport importer;
     private final File folder;
+    private final File importFolder;
     private final Texts texts;
     private final Executor async;
     private final Logger logger;
 
-    /** @param folder where built packs are written ({@code plugins/oModControl/packs}) */
-    public PackCommands(final PackService packs, final CheckService checks, final File folder, final Texts texts, final Executor async,
-                        final Logger logger) {
+    /**
+     * @param folder       where built packs are written ({@code plugins/oModControl/packs})
+     * @param importFolder where packs to import are put ({@code plugins/oModControl/import})
+     */
+    public PackCommands(final PackService packs, final CheckService checks, final PackImport importer, final File folder, final File importFolder,
+                        final Texts texts, final Executor async, final Logger logger) {
         this.packs = packs;
         this.checks = checks;
+        this.importer = importer;
         this.folder = folder;
+        this.importFolder = importFolder;
         this.texts = texts;
         this.async = async;
         this.logger = logger;
@@ -54,7 +64,107 @@ public final class PackCommands {
         return Commands.literal("pack")
             .requires(source -> Permissions.has(source.getSender(), Permissions.PACK))
             .executes(safe.apply(ctx -> this.info(ctx.getSource().getSender())))
-            .then(Commands.literal("build").executes(safe.apply(ctx -> this.build(ctx.getSource().getSender()))));
+            .then(Commands.literal("build").executes(safe.apply(ctx -> this.build(ctx.getSource().getSender()))))
+            .then(Commands.literal("import")
+                .executes(safe.apply(ctx -> this.importHelp(ctx.getSource().getSender())))
+                .then(Commands.argument("file", StringArgumentType.word())
+                    .suggests((ctx, builder) -> {
+                        for (final String name : this.importable()) {
+                            if (name.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase())) {
+                                builder.suggest(name);
+                            }
+                        }
+                        return builder.buildFuture();
+                    })
+                    .executes(safe.apply(ctx -> this.importPack(ctx.getSource().getSender(), StringArgumentType.getString(ctx, "file"))))));
+    }
+
+    /** The pack files in the import folder that can be imported, by name. */
+    List<String> importable() {
+        final String[] names = this.importFolder.list();
+        if (names == null) {
+            return List.of();
+        }
+        return java.util.Arrays.stream(names).filter(n -> n.matches(PackImport.NAME_PATTERN)).filter(n -> new File(this.importFolder, n).isFile())
+            .sorted().limit(50).toList();
+    }
+
+    /** {@code /mods pack import} without a file: where to put one, and which are there. */
+    int importHelp(final CommandSender sender) {
+        if (deny(sender)) {
+            return 0;
+        }
+        final List<String> names = this.importable();
+        sender.sendMessage(Msg.of("omodcontrol.pack.import-help", Argument.string("folder", IMPORT_PATH)));
+        sender.sendMessage(names.isEmpty() ? Msg.of("omodcontrol.pack.import-none")
+            : Msg.of("omodcontrol.pack.import-files", Argument.string("files", String.join(", ", names))));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    static final String IMPORT_PATH = "plugins/oModControl/import/";
+
+    int importPack(final CommandSender sender, final String name) {
+        if (deny(sender)) {
+            return 0;
+        }
+        final File file = new File(this.importFolder, name);
+        if (!name.matches(PackImport.NAME_PATTERN) || !file.isFile()) {
+            Texts.send(sender, Msg.of("omodcontrol.pack.import-missing", Argument.string("file", name), Argument.string("folder", IMPORT_PATH)),
+                Sounds.ERROR);
+            return 0;
+        }
+        sender.sendMessage(Msg.of("omodcontrol.pack.import-started", Argument.string("file", name)));
+        this.importer.run(Actor.of(sender), file).whenComplete((result, error) -> {
+            // Chat messages are safe from any thread.
+            if (error != null) {
+                final Throwable cause = cause(error);
+                final String reason;
+                if (cause instanceof Mrpack.PackException) {
+                    reason = cause.getMessage();
+                } else if (cause instanceof PackImport.Busy) {
+                    reason = cause.getMessage();
+                } else if (cause instanceof ModrinthException) {
+                    reason = "Modrinth: " + ModrinthException.reason(cause);
+                } else {
+                    this.logger.error("Could not import the modpack " + name + " for " + sender.getName(), cause);
+                    reason = "an unexpected error, see the server log";
+                }
+                Texts.send(sender, Msg.of("omodcontrol.pack.import-failed", Argument.string("file", name), Argument.string("reason", reason)),
+                    Sounds.ERROR);
+                return;
+            }
+            this.logger.info(sender.getName() + " imported the modpack " + name + ": " + result.imported() + " files.");
+            final Locale locale = Texts.localeOf(sender);
+            Texts.send(sender, Msg.of("omodcontrol.pack.imported", Argument.string("file", name),
+                Argument.component("required", this.texts.number(result.required(), locale)),
+                Argument.component("recommended", this.texts.number(result.recommended(), locale))), Sounds.SUCCESS);
+            if (result.notOnModrinth() > 0) {
+                sender.sendMessage(Msg.of("omodcontrol.pack.import-not-on-modrinth", Argument.component("count", this.texts.number(result.notOnModrinth(), locale))));
+            }
+            if (result.serverOnly() > 0) {
+                sender.sendMessage(Msg.of("omodcontrol.pack.import-server-only", Argument.component("count", this.texts.number(result.serverOnly(), locale))));
+            }
+            if (result.overrides() > 0) {
+                sender.sendMessage(Msg.of("omodcontrol.pack.import-overrides", Argument.component("count", this.texts.number(result.overrides(), locale))));
+            }
+            final String game = this.checks.settings().gameVersion();
+            if (!result.packGame().isEmpty() && !result.packGame().equals(game)) {
+                sender.sendMessage(Msg.of("omodcontrol.pack.import-other-game", Argument.string("pack", result.packGame()), Argument.string("game", game)));
+            }
+            if (!result.packLoader().isEmpty() && this.packs.settings().fabricLoader().isEmpty()) {
+                sender.sendMessage(Msg.of("omodcontrol.pack.import-loader-hint", Argument.string("loader", result.packLoader())));
+            }
+        });
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The exception behind future wrappers. */
+    static Throwable cause(final Throwable error) {
+        Throwable e = error;
+        while ((e instanceof CompletionException || e instanceof java.util.concurrent.ExecutionException) && e.getCause() != null) {
+            e = e.getCause();
+        }
+        return e;
     }
 
     static boolean deny(final CommandSender sender) {
@@ -147,7 +257,7 @@ public final class PackCommands {
         this.write().whenComplete((file, error) -> {
             // Chat messages are safe from any thread.
             if (error != null) {
-                final Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+                final Throwable cause = cause(error);
                 if (!(cause instanceof Mrpack.PackException)) {
                     this.logger.error("Could not build the modpack for " + sender.getName(), cause);
                 }

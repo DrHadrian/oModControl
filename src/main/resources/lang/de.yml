@@ -47,6 +47,7 @@ omodcontrol:
     history: "Zeigt die protokollierten Team-Aktionen."
     pack: "Zeigt, was im Modpack ist."
     pack-build: "Schreibt die Modpack-Datei (.mrpack)."
+    pack-import: "Importiert ein Modrinth-Modpack (.mrpack) aus dem Import-Ordner."
     queue: "Zeigt, was Spieler nutzen, worüber noch niemand entschieden hat."
     add: "Entscheidet über ein Modrinth-Projekt (per ID oder URL-Name)."
     rule: "Entscheidet über ein Projekt, eine genaue Datei oder eine Mod-ID."
@@ -175,6 +176,18 @@ omodcontrol:
     info-problem: "<separator>  • </separator><warn><problem>"
     built: "<prefix><success><hl><file></hl> geschrieben."
     build-failed: "<prefix><error>Das Modpack kann nicht gebaut werden: <reason>."
+    import-help: "<prefix>Lege ein Modrinth-Modpack (.mrpack) in <hl><folder></hl> und führe dann <hl>/mods pack import [file]</hl> aus. Seine Mods werden Pflicht (optionale empfohlen), genau in den Versionen des Packs."
+    import-none: "<separator>  • </separator><muted>Dort liegen noch keine .mrpack-Dateien."
+    import-files: "<separator>  • </separator>Dateien: <hl><files></hl>"
+    import-missing: "<prefix><error>In <folder> gibt es keine <hl><file></hl>. Namen dürfen nur Buchstaben, Ziffern und . _ + - enthalten"
+    import-started: "<prefix><muted>Importiere <file> und schlage die Dateien bei Modrinth nach ..."
+    import-failed: "<prefix><error><file> konnte nicht importiert werden: <reason>."
+    imported: "<prefix><success><hl><file></hl> importiert: <hl><required></hl> Pflicht, <hl><recommended></hl> empfohlen."
+    import-not-on-modrinth: "<separator>  • </separator><warn><count> Dateien gibt es nicht auf Modrinth, sie wurden ausgelassen. Spieler, die sie haben, erscheinen in /mods queue."
+    import-server-only: "<separator>  • </separator><muted><count> reine Server-Dateien wurden ausgelassen."
+    import-overrides: "<separator>  • </separator><warn><count> Override-Dateien (Configs u. Ä.) können nicht importiert werden; füge sie bei Bedarf selbst zum veröffentlichten Pack hinzu."
+    import-other-game: "<separator>  • </separator><warn>Das Pack ist für Minecraft <pack>, dieser Server prüft auf <game>. /mods versioncheck zeigt, was passt."
+    import-loader-hint: "<separator>  • </separator><muted>Das Pack nutzt Fabric Loader <loader>; setze pack.fabric-loader in der config.yml, um es zu bauen."
 
   # /mods history
   history:

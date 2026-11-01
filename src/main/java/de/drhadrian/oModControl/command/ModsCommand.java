@@ -144,6 +144,7 @@ public final class ModsCommand {
         new HelpEntry("unexempt <player>", "unexempt", Permissions.EXEMPT),
         new HelpEntry("pack", "pack", Permissions.PACK),
         new HelpEntry("pack build", "pack-build", Permissions.PACK),
+        new HelpEntry("pack import <file>", "pack-import", Permissions.PACK),
         new HelpEntry("history [page]", "history", Permissions.HISTORY),
         new HelpEntry("storage migrate <from> <to>", "storage", Permissions.STORAGE));
 

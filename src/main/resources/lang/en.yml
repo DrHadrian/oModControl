@@ -47,6 +47,7 @@ omodcontrol:
     history: "Shows the logged staff actions."
     pack: "Shows what is in the modpack."
     pack-build: "Writes the modpack file (.mrpack)."
+    pack-import: "Imports a Modrinth modpack (.mrpack) from the import folder."
     queue: "Shows what players use that nobody decided on yet."
     add: "Decides on a Modrinth project (by its id or URL name)."
     rule: "Decides on a project, an exact file or a mod id."
@@ -175,6 +176,18 @@ omodcontrol:
     info-problem: "<separator>  • </separator><warn><problem>"
     built: "<prefix><success>Wrote <hl><file></hl>."
     build-failed: "<prefix><error>The modpack can't be built: <reason>."
+    import-help: "<prefix>Put a Modrinth modpack (.mrpack) into <hl><folder></hl>, then run <hl>/mods pack import [file]</hl>. Its mods become required (optional ones recommended) at exactly the pack's versions."
+    import-none: "<separator>  • </separator><muted>No .mrpack files there yet."
+    import-files: "<separator>  • </separator>Files: <hl><files></hl>"
+    import-missing: "<prefix><error>There is no <hl><file></hl> in <folder>. Names may only use letters, digits and . _ + -"
+    import-started: "<prefix><muted>Importing <file>, looking the files up on Modrinth ..."
+    import-failed: "<prefix><error><file> couldn't be imported: <reason>."
+    imported: "<prefix><success>Imported <hl><file></hl>: <hl><required></hl> required, <hl><recommended></hl> recommended."
+    import-not-on-modrinth: "<separator>  • </separator><warn><count> files aren't on Modrinth and were left out. Players who have them are asked about in /mods queue."
+    import-server-only: "<separator>  • </separator><muted><count> server-only files were left out."
+    import-overrides: "<separator>  • </separator><warn><count> override files (configs and such) can't be imported; add them to the published pack by hand if needed."
+    import-other-game: "<separator>  • </separator><warn>The pack is for Minecraft <pack>, this server checks for <game>. Run /mods versioncheck to see what fits."
+    import-loader-hint: "<separator>  • </separator><muted>The pack uses Fabric Loader <loader>; set pack.fabric-loader in config.yml to build it."
 
   # /mods history
   history:
