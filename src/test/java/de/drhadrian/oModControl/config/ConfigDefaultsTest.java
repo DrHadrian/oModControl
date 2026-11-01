@@ -55,6 +55,8 @@ class ConfigDefaultsTest extends PluginTestBase {
         assertEquals(StorageType.SQLITE, storage.type());
         assertEquals("omodcontrol_", storage.mysql().tablePrefix());
         assertEquals("omodcontrol.db", storage.sqliteFile().getName());
+        assertEquals(de.drhadrian.oModControl.check.CheckSettings.DEFAULTS, config.check(), "the documented check defaults");
+        assertTrue(config.check().reportOnly(), "a fresh install refuses nobody");
     }
 
     @Test

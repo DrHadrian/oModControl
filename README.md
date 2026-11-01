@@ -4,9 +4,10 @@ Client mod control for our vanilla-like SMP: checks which client mods players us
 with required, allowed and blocked mods managed in-game, and helps players fix their setup instead
 of just kicking them.
 
-> **Status: in development.** This version contains the plugin's foundation (commands, storage,
-> messages, diagnostics). The mod check itself, the staff tools and the companion client mod follow
-> in the next releases; see [CHANGELOG.md](CHANGELOG.md).
+> **Status: in development.** The login check works on the server side. The staff commands (queue,
+> rules, inspect, updates), modpack import/export and the companion client mod follow in the next
+> releases; see [CHANGELOG.md](CHANGELOG.md). `check.report-only` is on by default; keep it on
+> until the client mod is released, or every player is refused.
 
 ## Contents
 
@@ -50,8 +51,52 @@ Steps:
 
 ## How it works
 
-The mod check is not part of this version yet. This section will describe what players and staff
-see when it is.
+**When a player joins**, before they enter the world (Minecraft's configuration phase):
+
+1. The oModControl client mod says hello on the channel `omodcontrol:check`. The server answers
+   with a one-time code and the current rule version.
+2. The client mod reports every loaded mod (mod id, version, file name, SHA-512 of the jar) and the
+   active resource and shader packs, in parts if the list is long, with that code.
+3. The server asks Modrinth which project each file belongs to. Each file is asked about once, ever;
+   the answer is stored. A login waits at most `check.lookup-seconds` for Modrinth: files it couldn't
+   ask about in time (or while Modrinth is down) are let in and checked on the next login.
+4. The rules decide (first match wins for each file):
+   1. a rule for this exact file (`file:<sha512>`),
+   2. a rule for the file's Modrinth project (`project:<id>`), which covers every version of it,
+   3. a rule for the reported mod id (`mod:<id>`), for files that aren't on Modrinth,
+   4. no rule: `check.unlisted-mods` / `check.unlisted-packs` decide, and the file shows up in the
+      approval queue.
+
+   Mods built into every client (`minecraft`, `java`, `fabricloader`) are ignored. Mods that come
+   inside another mod's jar are covered by that jar, unless a `mod:` rule blocks them. A file that
+   isn't on Modrinth but claims the mod id and version of a file that is (a modified copy) is refused,
+   unless a `file:` rule allows exactly that file.
+5. Required mods that are missing must be installed; recommended ones are only suggested. A project
+   rule can set a minimum version, optionally with a grace period during which older versions are
+   still let in with a reminder.
+6. The server sends the verdict to the client mod (which shows the player what to fix and can
+   download it) and either lets the player in or disconnects them with a short list of what to change,
+   in the player's game language (German clients get German).
+
+| Situation | What happens |
+|---|---|
+| Everything fits | The player joins; recommended mods and optional updates are suggested by the client mod |
+| Something must change | Disconnected with what to install, update or remove |
+| A modified copy of a Modrinth file | Disconnected (refused) |
+| No client mod (no answer within `check.timeout-seconds`) | Disconnected with a hint to install it, and `check.pack-url` if set |
+| The client mod's answer is unusable (wrong code, cut off, too large) | Disconnected; logged |
+| An error on the server's side | The player is let in; logged |
+| The storage is locked | Nobody is checked until it is fixed (`/mods status` shows it) |
+
+**Report-only mode** (`check.report-only: true`, the default) checks and records everyone but refuses
+nobody: the client mod is told what would be needed, as suggestions. Leave it on for the first days,
+so the queue fills with what your players really use, decide on those mods, then set it to `false`.
+
+Permissions can't be checked during a login (there is no player yet), so there is no bypass
+permission; exceptions for single players follow with the staff commands.
+
+What is stored per player: the mods and packs they were last seen with (for the approval queue), and
+their last check with its result (for inspecting support cases). See [Storage](#storage).
 
 ## Commands
 
@@ -91,6 +136,15 @@ Recommended setup: give players `omodcontrol.command.*`, admins `omodcontrol.*`.
 |---|---|---|---|
 | `config-version` | number | `1` | Layout version of the file. Don't change it. |
 | `prefix-name` | text | `Mods` | Name in the chat prefix (`Mods » ...`), 1-32 characters |
+| `check.unlisted-mods` | `block`, `allow` | `block` | Mods no rule covers yet: removed until staff allow them, or allowed until staff block them |
+| `check.unlisted-packs` | `block`, `allow` | `allow` | The same for resource and shader packs |
+| `check.timeout-seconds` | 1-30 | `5` | How long a login waits for the client mod before it counts as not installed |
+| `check.lookup-seconds` | 1-20 | `3` | How long a login waits for Modrinth; later answers count from the next login |
+| `check.report-only` | true/false | `true` | Record everyone, refuse nobody. On by default so a fresh install locks nobody out |
+| `check.game-version` | text | `26.3` | Minecraft version that downloads are for |
+| `check.loader` | `fabric` | `fabric` | Mod loader that downloads are for (only Fabric is supported) |
+| `check.pack-url` | `https://` link or `""` | `""` | Your modpack, shown to players without the client mod |
+| `modrinth.contact` | text, max 100 | `""` | How Modrinth can reach you (sent with every request, as Modrinth asks) |
 | `storage.type` | `yaml`, `sqlite`, `mysql` | `sqlite` | Where data is stored (see [Storage](#storage)) |
 | `storage.mysql.host` | text | `localhost` | MySQL/MariaDB server |
 | `storage.mysql.port` | 1-65535 | `3306` | |
@@ -157,6 +211,7 @@ Tags you can use everywhere: `<prefix>` and the palette tags `<primary>`, `<sepa
 | Language files | Loaded languages | Lists keys that were added, removed or invalid in your edited files |
 | Config | Problems in config.yml | Shows the setting, your value and the default used |
 | Dependencies | SQLite driver, MySQL driver, HikariCP | Missing drivers for the active storage type fail the check |
+| Mod check | Number of rules and known files | Fails while the storage is locked (nobody is checked). Warns when Modrinth failed in the last 10 minutes, when downloads for required mods couldn't be found, and while report-only mode is on |
 
 The same checks run on startup and after `/mods reload` (one summary line in the console).
 
@@ -182,12 +237,35 @@ and key. Each backend stores each type the same way:
 
 | Type | Table / file | Key | Fields |
 |---|---|---|---|
-| State values | `state` | `name` | `value` |
+| State values | `state` | `name` | `value` (e.g. `rules.version`) |
+| Rules | `rules` | `subject` (`project:`, `file:` or `mod:` + id) | `name`, `decision`, `min_version`, `min_published`, `grace_until`, `by_id`, `by_name`, `changed` |
+| Known files | `files` | `sha512` | `on_modrinth`, `project`, `version`, `version_number`, `version_type`, `published`, `mod_id`, `mod_version`, `file_name`, `checked` |
+| Projects | `projects` | `id` | `slug`, `title`, `type`, `checked` |
+| Sightings | `sightings` | `subject`, `player` | `player_name`, `kind`, `mod_id`, `version`, `file_name`, `first_seen`, `last_seen` |
+| Reports | `reports` | `player` | `name`, `checked_at`, `result`, `rule_version`, `companion`, `entries`, `actions` |
 
 Services use `StorageManager.table(type)`; every call is asynchronous and runs in order on the
 backend's storage thread. A new type is migrated by `storage migrate` as soon as it is listed in
 `RecordType.ALL`.
 
+**Client protocol** (`protocol/Protocol.java`, channel `omodcontrol:check`, protocol version 1).
+Every message starts with its type (byte) and the protocol version (short); texts are UTF-8 with an
+unsigned-short length and a limit per field; numbers are big-endian.
+
+| Type | Direction | Content |
+|---|---|---|
+| 1 HELLO | client → server | companion version, loader, loader version, game version |
+| 2 CHALLENGE | server → client | 16-byte one-time code, rule version (long) |
+| 3 REPORT | client → server | code, part, parts (bytes), count (short), then per entry: kind (byte: 0 mod, 1 resource pack, 2 shader pack), id, version, file name, has-hash (bool) + 64-byte SHA-512, parent mod id |
+| 4 VERDICT | server → client | result (byte: 0 OK, 1 FIX, 2 BLOCKED), rule version, deadline (epoch ms), pack URL, count (short), then per action: type (byte: 0 install, 1 update, 2 disable, 3 recommend), required (bool), name, project, version, URL, SHA-512 (hex text), file name |
+
+Client messages stay below 32,767 bytes (at most 150 entries per part, 20 parts). The server drops
+anything with another protocol version, an unknown type, a value over its limit or bytes left over.
+
 **Threads (Paper and Folia):** oModControl's own state belongs to the global region thread (Paper:
 the main thread). Commands are handed to it; storage futures continue on it with
-`threads.global()`. Players are only touched on their own thread through `Threads`.
+`threads.global()`. Players are only touched on their own thread through `Threads`. Logins are
+checked on Paper's async configuration thread (which may wait): the rules are an immutable snapshot
+(`RuleSet`) and the file cache a concurrent map, so they are read from there without hopping
+threads. Plugin messages arrive on network threads; each connection's conversation (`Session`) is
+synchronized. Modrinth requests run on Java's HTTP threads.

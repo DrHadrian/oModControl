@@ -86,6 +86,7 @@ class LoginGateTest extends PluginTestBase {
     void quickTimeouts() throws Exception {
         this.plugin.configFile().set("check.timeout-seconds", 1);
         this.plugin.configFile().set("check.lookup-seconds", 1);
+        this.plugin.configFile().set("check.report-only", false);
         this.plugin.reload();
     }
 

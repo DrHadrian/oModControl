@@ -18,7 +18,7 @@ import de.drhadrian.oModControl.config.ConfigReader;
 public record CheckSettings(Unlisted unlistedMods, Unlisted unlistedPacks, int timeoutSeconds, int lookupSeconds, boolean reportOnly,
                             String gameVersion, String loader, String packUrl, String contact) {
 
-    public static final CheckSettings DEFAULTS = new CheckSettings(Unlisted.BLOCK, Unlisted.ALLOW, 5, 3, false, "26.3", "fabric", "", "");
+    public static final CheckSettings DEFAULTS = new CheckSettings(Unlisted.BLOCK, Unlisted.ALLOW, 5, 3, true, "26.3", "fabric", "", "");
 
     public static CheckSettings load(final ConfigReader r) {
         final Unlisted mods = unlisted(r, "check.unlisted-mods", DEFAULTS.unlistedMods());
