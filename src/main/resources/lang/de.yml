@@ -50,6 +50,9 @@ omodcontrol:
     remove: "Entfernt eine Regel."
     minversion: "Legt die älteste erlaubte Version eines Projekts fest."
     rules: "Listet alle Regeln auf."
+    inspect: "Zeigt die letzte Mod-Prüfung eines Spielers."
+    exempt: "Lässt einen Spieler eine Weile beitreten, ohne abgelehnt zu werden."
+    unexempt: "Beendet die Ausnahme eines Spielers."
 
   # Der Trennbildschirm, wenn die Mod-Prüfung ein Betreten ablehnt (kein Chat: ohne Präfix)
   kick:
@@ -94,6 +97,40 @@ omodcontrol:
     list-line: "<separator>  • </separator><hl><name></hl> <muted><subject></muted> <decision><min>"
     list-min: " <muted>· Versionen ab <date>"
     more: "<muted>Mehr: <command>"
+
+  # /mods exempt, unexempt
+  exempt:
+    added: "<prefix><success><hl><player></hl> kann bis <hl><until></hl> beitreten, ohne abgelehnt zu werden."
+    too-long: "<prefix><error>Du kannst Spieler für höchstens <hl><max></hl> Minuten ausnehmen."
+    removed: "<prefix><success><hl><player></hl> wird ab dem nächsten Betreten wieder normal geprüft."
+    none: "<prefix><error><hl><player></hl> hat keine Ausnahme."
+
+  # /mods inspect
+  inspect:
+    never: "<prefix><muted><hl><player></hl> wurde noch nicht geprüft."
+    header: "<prefix><primary><player></primary> <muted>· letzte Prüfung <time>"
+    result: "<separator>  • </separator>Ergebnis: <result>"
+    result-ok: "<success>zugelassen"
+    result-fix: "<warn>musste etwas ändern"
+    result-blocked: "<error>abgelehnt, eine veränderte Datei"
+    result-missing: "<error>abgelehnt, keine Client-Mod"
+    result-error: "<error>abgelehnt, die Antwort der Client-Mod war unbrauchbar"
+    result-internal: "<warn>ungeprüft zugelassen nach einem Serverfehler"
+    result-off: "<muted>nicht geprüft, der Speicher war gesperrt"
+    result-other: "<muted>unbekannt"
+    companion: "<separator>  • </separator>Client-Mod: <hl><version></hl>"
+    companion-none: "<separator>  • </separator>Client-Mod: <muted>keine"
+    exempt: "<separator>  • </separator><warn>Ausnahme bis <hl><until></hl></warn> <muted>(<by>: <reason>)"
+    line: "<separator>  • </separator><status> <hl><name></hl> <muted><version> · <file>"
+    status-remove: "<error>entfernen"
+    status-update: "<error>aktualisieren"
+    status-update-later: "<warn>bald aktualisieren"
+    status-modified: "<error>verändert"
+    status-undecided: "<warn>nicht entschieden"
+    status-unresolved: "<muted>noch nicht nachgeschlagen"
+    missing: "<separator>  • </separator><error>fehlt</error> <hl><name></hl>"
+    more-problems: "<muted>  und <count> weitere zum Ansehen"
+    fine: "<muted>  <count> weitere sind in Ordnung"
 
   # /mods history
   history:

@@ -41,6 +41,12 @@ permissions:
   omodcontrol.admin.inspect:
     description: "Look at the rules and at players' mods: /mods rules, /mods inspect."
     default: false
+  omodcontrol.admin.exempt:
+    description: "Let a player join without being refused for up to an hour: /mods exempt and /mods unexempt."
+    default: false
+  omodcontrol.admin.exempt-long:
+    description: "Give exemptions longer than an hour (with omodcontrol.admin.exempt)."
+    default: false
   omodcontrol.admin.history:
     description: "Use /mods history (the logged staff actions)."
     default: false
@@ -60,6 +66,8 @@ permissions:
       omodcontrol.admin.storage: true
       omodcontrol.admin.rules: true
       omodcontrol.admin.inspect: true
+      omodcontrol.admin.exempt: true
+      omodcontrol.admin.exempt-long: true
       omodcontrol.admin.history: true
   omodcontrol.*:
     description: "Everything in oModControl."

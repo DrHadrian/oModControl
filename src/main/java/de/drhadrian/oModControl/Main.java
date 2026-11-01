@@ -7,7 +7,9 @@ import de.drhadrian.oModControl.check.Installs;
 import de.drhadrian.oModControl.check.LoginGate;
 import de.drhadrian.oModControl.command.HistoryCommands;
 import de.drhadrian.oModControl.command.ModsCommand;
+import de.drhadrian.oModControl.command.PlayerCommands;
 import de.drhadrian.oModControl.command.RuleCommands;
+import de.drhadrian.oModControl.check.ExemptService;
 import de.drhadrian.oModControl.check.RuleService;
 import de.drhadrian.oModControl.command.Permissions;
 import de.drhadrian.oModControl.command.StorageCommands;
@@ -139,7 +141,10 @@ public class Main extends JavaPlugin {
         this.ruleService = new RuleService(this.checks, this.storage, this.actions, this.async, System::currentTimeMillis, this.getSLF4JLogger());
         final RuleCommands rules = new RuleCommands(this.ruleService, this.checks, this.modrinthClient, this.dialogs, this.texts, this.mainThread,
             System::currentTimeMillis, this.getSLF4JLogger());
-        this.command = new ModsCommand(this, this.migrations, history, rules, this.threads);
+        final ExemptService exempts = new ExemptService(this.checks, this.storage, this.actions, System::currentTimeMillis, this.getSLF4JLogger());
+        final PlayerCommands players = new PlayerCommands(this.checks, exempts, this.storage, this.texts, this.mainThread, System::currentTimeMillis,
+            this.getSLF4JLogger());
+        this.command = new ModsCommand(this, this.migrations, history, rules, players, this.threads);
         final ModsCommand tree = this.command;
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
             event.registrar().register(tree.build(), "Client mod control: required, allowed and blocked mods."));

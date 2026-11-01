@@ -35,14 +35,16 @@ public final class ModsCommand {
     private final StorageCommands storage;
     private final HistoryCommands history;
     private final RuleCommands rules;
+    private final PlayerCommands players;
     private final Threads threads;
 
     public ModsCommand(final Main plugin, final StorageCommands storage, final HistoryCommands history, final RuleCommands rules,
-                       final Threads threads) {
+                       final PlayerCommands players, final Threads threads) {
         this.plugin = plugin;
         this.storage = storage;
         this.history = history;
         this.rules = rules;
+        this.players = players;
         this.threads = threads;
     }
 
@@ -65,6 +67,9 @@ public final class ModsCommand {
             .then(this.storage.tree(this::safe))
             .then(this.history.tree(this::safe));
         for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.rules.tree(this::safe)) {
+            root.then(branch);
+        }
+        for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.players.tree(this::safe)) {
             root.then(branch);
         }
         return root.build();
@@ -126,6 +131,9 @@ public final class ModsCommand {
         new HelpEntry("remove <project|file|mod> <id>", "remove", Permissions.RULES),
         new HelpEntry("minversion <project> <version|none> [grace-days]", "minversion", Permissions.RULES),
         new HelpEntry("rules [page]", "rules", Permissions.INSPECT),
+        new HelpEntry("inspect <player>", "inspect", Permissions.INSPECT),
+        new HelpEntry("exempt <player> <minutes> [reason]", "exempt", Permissions.EXEMPT),
+        new HelpEntry("unexempt <player>", "unexempt", Permissions.EXEMPT),
         new HelpEntry("history [page]", "history", Permissions.HISTORY),
         new HelpEntry("storage migrate <from> <to>", "storage", Permissions.STORAGE));
 

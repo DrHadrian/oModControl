@@ -40,7 +40,7 @@ import java.util.function.LongSupplier;
  * {@link AsyncPlayerConnectionConfigureEvent} (on its own async thread, which may wait), the login
  * waits up to {@code check.timeout-seconds} for that report, has it checked, sends the verdict and
  * either lets the player continue or disconnects them with the reason in their game language. In
- * report-only mode nobody is disconnected.
+ * report-only mode nobody is disconnected, and exempt players aren't either.
  *
  * <p>Permissions can't be checked here (there is no player object yet).
  */
@@ -178,9 +178,12 @@ public final class LoginGate implements Listener, PluginMessageListener {
             return;
         }
         final boolean reportOnly = this.service.settings().reportOnly();
+        final boolean exempt = this.service.exemption(id) != null;
+        // Report-only mode and exempt players: checked and told what would be needed, never refused.
+        final boolean lenient = reportOnly || exempt;
         if (outcome.status() == CheckService.Status.CHECKED || outcome.status() == CheckService.Status.ERROR) {
             // Clients that answered get the verdict, so their mod can show what to fix (or what is recommended).
-            final Protocol.Verdict verdict = reportOnly && outcome.verdict().result() != Protocol.Result.OK
+            final Protocol.Verdict verdict = lenient && outcome.verdict().result() != Protocol.Result.OK
                 ? new Protocol.Verdict(Protocol.Result.OK, outcome.verdict().ruleVersion(), outcome.verdict().deadline(), outcome.verdict().packUrl(),
                     outcome.verdict().actions().stream().map(a -> new Protocol.Action(a.type(), false, a.name(), a.project(), a.version(), a.url(),
                         a.sha512(), a.fileName())).toList())
@@ -190,8 +193,8 @@ public final class LoginGate implements Listener, PluginMessageListener {
         if (!outcome.refused()) {
             return;
         }
-        if (reportOnly) {
-            this.logger.info("Report-only: " + name + " (" + id + ") would have been refused (" + describe(outcome) + ").");
+        if (lenient) {
+            this.logger.info((exempt ? "Exempt: " : "Report-only: ") + name + " (" + id + ") would have been refused (" + describe(outcome) + ").");
             return;
         }
         this.logger.info(name + " (" + id + ") was refused by the mod check (" + describe(outcome) + ").");

@@ -25,11 +25,16 @@ public final class Permissions {
     public static final String RULES = "omodcontrol.admin.rules";
     /** Looking at rules and players: {@code rules}, {@code inspect}. */
     public static final String INSPECT = "omodcontrol.admin.inspect";
+    /** {@code /mods exempt} (up to an hour) and {@code unexempt}. */
+    public static final String EXEMPT = "omodcontrol.admin.exempt";
+    /** Exemptions longer than an hour. */
+    public static final String EXEMPT_LONG = "omodcontrol.admin.exempt-long";
     /** {@code /mods history}: the logged staff actions. */
     public static final String HISTORY = "omodcontrol.admin.history";
 
     /** Every concrete command/admin permission (no wildcards). */
-    public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, STORAGE, RULES, INSPECT, HISTORY);
+    public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, STORAGE, RULES, INSPECT, EXEMPT, EXEMPT_LONG,
+        HISTORY);
 
     /** Permissions that are flags rather than commands: declared in plugin.yml, in no wildcard, not in {@link #ALL}. */
     public static final List<String> FLAGS = List.of();

@@ -39,7 +39,10 @@ final class SampleData {
             new ReportRecord(player, "Stéve_" + i, 5_000L + i, odd ? "fix" : "ok", 3L, "0.1.0", "mod\tsodium\t0.7\tsodium.jar\t" + hash + "\t\n",
                 odd ? "" : "install\tSodium"),
             new HistoryRecord(new UUID(7, i), 9_000L + i, "RULE_SET", odd ? "#oModControl" : "Stéve", odd ? null : player, odd ? "" : "Alex",
-                odd ? null : new UUID(8, i), "subject=project:AANobb" + i + " decision=\"required\""));
+                odd ? null : new UUID(8, i), "subject=project:AANobb" + i + " decision=\"required\""),
+            new ExemptionRecord(player, "Stéve_" + i, 10_000L + i, odd ? null : new UUID(9, i), odd ? "#oModControl" : "Admin",
+                odd ? "" : "lost his \"mods\" folder", 9_000L + i),
+            new PlayerRecord(player, "Stéve_" + i, 11_000L + i));
     }
 
     /** Puts every record into its table. */
@@ -62,6 +65,8 @@ final class SampleData {
             case SightingRecord r -> RecordType.SIGHTINGS;
             case ReportRecord r -> RecordType.REPORTS;
             case HistoryRecord r -> RecordType.HISTORY;
+            case ExemptionRecord r -> RecordType.EXEMPTIONS;
+            case PlayerRecord r -> RecordType.PLAYERS;
             default -> throw new IllegalArgumentException(record.getClass().getName());
         };
     }

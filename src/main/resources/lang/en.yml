@@ -50,6 +50,9 @@ omodcontrol:
     remove: "Removes a rule."
     minversion: "Sets the oldest allowed version of a project."
     rules: "Lists every rule."
+    inspect: "Shows a player's last mod check."
+    exempt: "Lets a player join without being refused, for a while."
+    unexempt: "Ends a player's exemption."
 
   # The disconnect screen when the mod check refuses a login (not chat: no prefix)
   kick:
@@ -94,6 +97,40 @@ omodcontrol:
     list-line: "<separator>  • </separator><hl><name></hl> <muted><subject></muted> <decision><min>"
     list-min: " <muted>· versions from <date> on"
     more: "<muted>More: <command>"
+
+  # /mods exempt, unexempt
+  exempt:
+    added: "<prefix><success><hl><player></hl> can join without being refused until <hl><until></hl>."
+    too-long: "<prefix><error>You can exempt players for at most <hl><max></hl> minutes."
+    removed: "<prefix><success><hl><player></hl> is checked normally again from their next login."
+    none: "<prefix><error><hl><player></hl> isn't exempt."
+
+  # /mods inspect
+  inspect:
+    never: "<prefix><muted><hl><player></hl> hasn't been checked yet."
+    header: "<prefix><primary><player></primary> <muted>· last check <time>"
+    result: "<separator>  • </separator>Result: <result>"
+    result-ok: "<success>let in"
+    result-fix: "<warn>had to change something"
+    result-blocked: "<error>refused, a modified file"
+    result-missing: "<error>refused, no client mod"
+    result-error: "<error>refused, the client mod's answer was unusable"
+    result-internal: "<warn>let in unchecked after a server error"
+    result-off: "<muted>not checked, the storage was locked"
+    result-other: "<muted>unknown"
+    companion: "<separator>  • </separator>Client mod: <hl><version></hl>"
+    companion-none: "<separator>  • </separator>Client mod: <muted>none"
+    exempt: "<separator>  • </separator><warn>Exempt until <hl><until></hl></warn> <muted>(<by>: <reason>)"
+    line: "<separator>  • </separator><status> <hl><name></hl> <muted><version> · <file>"
+    status-remove: "<error>remove"
+    status-update: "<error>update"
+    status-update-later: "<warn>update soon"
+    status-modified: "<error>modified"
+    status-undecided: "<warn>undecided"
+    status-unresolved: "<muted>not looked up yet"
+    missing: "<separator>  • </separator><error>missing</error> <hl><name></hl>"
+    more-problems: "<muted>  and <count> more to look at"
+    fine: "<muted>  <count> more are fine"
 
   # /mods history
   history:

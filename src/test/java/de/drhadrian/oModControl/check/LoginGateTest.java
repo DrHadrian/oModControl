@@ -241,6 +241,25 @@ class LoginGateTest extends PluginTestBase {
     }
 
     @Test
+    void exemptPlayersAreLetInButStillChecked() {
+        final Connection c = new Connection("Exempt");
+        this.plugin.checks().exemption(c.id, new de.drhadrian.oModControl.storage.ExemptionRecord(c.id, "Exempt", System.currentTimeMillis() + 60_000,
+            null, "#oModControl", "", 0));
+        this.report(c, new Entry(Entry.Kind.MOD, "homemade", "1", "homemade.jar", OTHER, ""));
+        this.login(c);
+        assertNull(c.disconnected, c.reason());
+        assertFalse(c.verdict().actions().getFirst().required(), "told what would be needed");
+        this.settle();
+        assertEquals("fix", this.plugin.storage().table(RecordType.REPORTS).find(c.id).join().orElseThrow().result());
+
+        final Connection late = new Connection("Late");
+        this.plugin.checks().exemption(late.id, new de.drhadrian.oModControl.storage.ExemptionRecord(late.id, "Late", System.currentTimeMillis() - 1,
+            null, "#oModControl", "", 0));
+        this.login(late);
+        assertTrue(late.reason().contains("oModControl client mod"), "an ended exemption counts for nothing");
+    }
+
+    @Test
     void withoutStorageNobodyIsChecked() {
         this.plugin.storage().lock("test");
         this.plugin.checks().load();

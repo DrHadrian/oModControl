@@ -75,8 +75,22 @@ public final class RecordType<R> {
         v -> new HistoryRecord((java.util.UUID) v[0], (Long) v[1], (String) v[2], (String) v[3], (java.util.UUID) v[4], (String) v[5],
             (java.util.UUID) v[6], (String) v[7]));
 
+    /** Players who may join without being refused, until a time. */
+    public static final RecordType<ExemptionRecord> EXEMPTIONS = new RecordType<>("exemptions", "exemptions",
+        List.of(Field.uuid("player"), Field.id("name"), Field.number("until_at"), Field.uuid("by_id").optional(), Field.id("by_name"),
+            Field.text("reason"), Field.number("created")), 1, List.of(),
+        r -> new Object[]{r.player(), r.name(), r.until(), r.by(), r.byName(), r.reason(), r.created()},
+        v -> new ExemptionRecord((java.util.UUID) v[0], (String) v[1], (Long) v[2], (java.util.UUID) v[3], (String) v[4], (String) v[5],
+            (Long) v[6]));
+
+    /** Players the mod check has seen (names for commands). */
+    public static final RecordType<PlayerRecord> PLAYERS = new RecordType<>("players", "players",
+        List.of(Field.uuid("id"), Field.id("name"), Field.number("last_check")), 1, List.of(List.of("name")),
+        r -> new Object[]{r.id(), r.name(), r.lastCheck()},
+        v -> new PlayerRecord((java.util.UUID) v[0], (String) v[1], (Long) v[2]));
+
     /** Every data type, in migration order. */
-    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS, HISTORY);
+    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS, HISTORY, EXEMPTIONS, PLAYERS);
 
     // ------------------------------------------------------------------
 

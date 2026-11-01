@@ -2,7 +2,9 @@ package de.drhadrian.oModControl.check;
 
 import de.drhadrian.oModControl.protocol.Entry;
 import de.drhadrian.oModControl.protocol.Protocol;
+import de.drhadrian.oModControl.storage.ExemptionRecord;
 import de.drhadrian.oModControl.storage.FileRecord;
+import de.drhadrian.oModControl.storage.PlayerRecord;
 import de.drhadrian.oModControl.storage.ProjectRecord;
 import de.drhadrian.oModControl.storage.RecordType;
 import de.drhadrian.oModControl.storage.ReportRecord;
@@ -11,14 +13,18 @@ import de.drhadrian.oModControl.storage.SightingRecord;
 import de.drhadrian.oModControl.storage.StateRecord;
 import de.drhadrian.oModControl.storage.StorageException;
 import de.drhadrian.oModControl.storage.StorageManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 
@@ -66,6 +72,10 @@ public final class CheckService {
     private final Logger logger;
     private volatile RuleSet rules = RuleSet.EMPTY;
     private volatile CheckSettings settings;
+    /** Players the check has seen, by lower-case name (read from any thread). */
+    private final Map<String, PlayerRecord> known = new ConcurrentHashMap<>();
+    /** Exemptions by player (read by logins on async threads, changed on the global thread). */
+    private final Map<UUID, ExemptionRecord> exemptions = new ConcurrentHashMap<>();
 
     public CheckService(final StorageManager storage, final FileLookup files, final Installs installs, final CheckSettings settings,
                         final LongSupplier clock, final Logger logger) {
@@ -112,6 +122,8 @@ public final class CheckService {
      * storage changed, before logins are checked). Without storage nothing is checked.
      */
     public void load() {
+        this.known.clear();
+        this.exemptions.clear();
         if (this.storage.locked()) {
             this.rules = RuleSet.EMPTY;
             this.files.load(List.of(), List.of());
@@ -121,11 +133,17 @@ public final class CheckService {
             final List<RuleRecord> stored = this.storage.table(RecordType.RULES).all().get(30, TimeUnit.SECONDS);
             final long version = this.storage.table(RecordType.STATE).find(RULE_VERSION).get(30, TimeUnit.SECONDS)
                 .map(StateRecord::value).map(CheckService::parseVersion).orElse(0L);
-            final List<FileRecord> known = this.storage.table(RecordType.FILES).all().get(30, TimeUnit.SECONDS);
+            final List<FileRecord> knownFiles = this.storage.table(RecordType.FILES).all().get(30, TimeUnit.SECONDS);
             final List<ProjectRecord> projects = this.storage.table(RecordType.PROJECTS).all().get(30, TimeUnit.SECONDS);
+            final List<PlayerRecord> players = this.storage.table(RecordType.PLAYERS).all().get(30, TimeUnit.SECONDS);
+            final List<ExemptionRecord> exempt = this.storage.table(RecordType.EXEMPTIONS).all().get(30, TimeUnit.SECONDS);
             this.rules = RuleSet.of(version, stored);
-            this.files.load(known, projects);
-            this.logger.info("Loaded " + stored.size() + " mod rules (version " + version + ") and " + known.size() + " known files.");
+            this.files.load(knownFiles, projects);
+            // The newest check wins when two players had the same name.
+            players.stream().sorted(java.util.Comparator.comparingLong(PlayerRecord::lastCheck))
+                .forEach(p -> this.known.put(p.name().toLowerCase(Locale.ROOT), p));
+            exempt.forEach(e -> this.exemptions.put(e.player(), e));
+            this.logger.info("Loaded " + stored.size() + " mod rules (version " + version + ") and " + knownFiles.size() + " known files.");
         } catch (final Exception e) {
             this.logger.error("Could not read the rules from the storage: " + StorageException.reason(e)
                 + ". Every player is let in unchecked until this is fixed and the plugin is reloaded.", e);
@@ -149,6 +167,31 @@ public final class CheckService {
     public CompletableFuture<Void> refreshInstalls() {
         final CheckSettings now = this.settings;
         return this.installs.refresh(this.rules, now.loader(), now.gameVersion(), this.files::project);
+    }
+
+    /** A player the check has seen, by name (any case). */
+    public Optional<PlayerRecord> known(final String name) {
+        return Optional.ofNullable(this.known.get(name.toLowerCase(Locale.ROOT)));
+    }
+
+    /** Every known player's name (for suggestions). */
+    public Collection<String> knownNames() {
+        return this.known.values().stream().map(PlayerRecord::name).toList();
+    }
+
+    /** The player's exemption while it lasts, otherwise null. */
+    public @Nullable ExemptionRecord exemption(final UUID player) {
+        final ExemptionRecord exemption = this.exemptions.get(player);
+        return exemption != null && exemption.active(this.clock.getAsLong()) ? exemption : null;
+    }
+
+    /** Changes an exemption in memory (ExemptService, on the global thread); null removes it. */
+    void exemption(final UUID player, final @Nullable ExemptionRecord exemption) {
+        if (exemption == null) {
+            this.exemptions.remove(player);
+        } else {
+            this.exemptions.put(player, exemption);
+        }
     }
 
     /** True when logins are checked at all (the storage is available). */
@@ -242,6 +285,12 @@ public final class CheckService {
         };
         final ReportRecord report = new ReportRecord(player, name, now, result, this.rules.version(), companion, ReportCodec.entries(entries),
             ReportCodec.actions(outcome.verdict().actions()));
+        final PlayerRecord seen = new PlayerRecord(player, name, now);
+        this.known.put(name.toLowerCase(Locale.ROOT), seen);
+        this.storage.table(RecordType.PLAYERS).put(seen).exceptionally(error -> {
+            this.logger.warn("Could not save the name of " + name + ": " + StorageException.reason(error));
+            return null;
+        });
         this.storage.table(RecordType.REPORTS).put(report).exceptionally(error -> {
             this.logger.warn("Could not save the mod check of " + name + ": " + StorageException.reason(error));
             return null;
