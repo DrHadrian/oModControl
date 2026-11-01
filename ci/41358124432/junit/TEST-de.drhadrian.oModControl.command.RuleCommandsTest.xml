@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.command.RuleCommandsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-01T22:39:29.105Z" hostname="runnervmnwato" time="0.527">
+  <properties/>
+  <testcase name="addLooksTheProjectUpAndSavesTheRule()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.036"/>
+  <testcase name="rulesSurviveARestart()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.043"/>
+  <testcase name="historyShowsTheChangesNewestFirst()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.037"/>
+  <testcase name="moderatorsCanListButNotChange()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.038"/>
+  <testcase name="changingADecisionKeepsTheMinimumVersion()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.039"/>
+  <testcase name="noChangesDuringAMigration()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.04"/>
+  <testcase name="minimumVersionsNeedAnAllowedRuleAndAKnownVersion()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.097"/>
+  <testcase name="modrinthBeingDownIsReported()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.037"/>
+  <testcase name="removingAsksForConfirmationOnTheConsole()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.038"/>
+  <testcase name="anUnknownProjectIsReported()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.048"/>
+  <testcase name="rulesForModIdsAndFiles()" classname="de.drhadrian.oModControl.command.RuleCommandsTest" time="0.068"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

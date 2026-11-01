@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.pack.PackServiceTest" tests="9" skipped="0" failures="1" errors="0" timestamp="2026-11-01T22:39:30.348Z" hostname="runnervmnwato" time="0.395">
+  <properties/>
+  <testcase name="pinningChangesNoVersion()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.039"/>
+  <testcase name="snapshotsSurviveBeingStored()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.038"/>
+  <testcase name="changingRequiredToRecommendedFollowsWithoutANewDownload()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.035"/>
+  <testcase name="requiredAndRecommendedProjectsAreAddedAtTheirNewestVersion()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.057"/>
+  <testcase name="versionsCountUp()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.032"/>
+  <testcase name="theBuiltFileIsAModrinthPack()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.054">
+    <failure message="org.opentest4j.AssertionFailedError: written ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: written ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at de.drhadrian.oModControl.pack.PackServiceTest.tickUntil(PackServiceTest.java:65)
+	at de.drhadrian.oModControl.pack.PackServiceTest.theBuiltFileIsAModrinthPack(PackServiceTest.java:169)
+</failure>
+  </testcase>
+  <testcase name="removingTheRuleRemovesTheFileAndRollbackBringsItBack()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.034"/>
+  <testcase name="buildingNeedsTheLoaderVersion()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.038"/>
+  <testcase name="theClientModIsAddedAsRequired()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
