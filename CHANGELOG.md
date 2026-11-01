@@ -13,3 +13,8 @@ Supported: Paper and Folia 26.3.
   server looks unknown files up on Modrinth once, applies the rules and lets the player in or tells
   them what to fix, in their game language. Report-only mode, `check.*` and `modrinth.*` settings,
   status line "Mod check".
+- Staff tools: `/mods queue` (approval queue dialog, notice for staff on join), `add`, `rule`,
+  `remove`, `minversion`, `rules`, `inspect`, `exempt`, `unexempt`, `history`, with the permissions
+  `omodcontrol.admin.rules`, `inspect`, `exempt`, `exempt-long` and `history`.
+- Logging of staff actions to daily log files and the history, `logging.*` settings, status line
+  "Logging". Sightings older than 90 days are deleted daily.

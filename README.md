@@ -4,10 +4,11 @@ Client mod control for our vanilla-like SMP: checks which client mods players us
 with required, allowed and blocked mods managed in-game, and helps players fix their setup instead
 of just kicking them.
 
-> **Status: in development.** The login check works on the server side. The staff commands (queue,
-> rules, inspect, updates), modpack import/export and the companion client mod follow in the next
-> releases; see [CHANGELOG.md](CHANGELOG.md). `check.report-only` is on by default; keep it on
-> until the client mod is released, or every player is refused.
+> **Status: in development.** The login check and the staff tools (queue, rules, inspect,
+> exemptions, history) work on the server side. Mod updates, modpack import/export, NoRisk Client
+> support and the companion client mod follow in the next releases; see [CHANGELOG.md](CHANGELOG.md).
+> `check.report-only` is on by default; keep it on until the client mod is released, or every
+> player is refused.
 
 ## Contents
 
@@ -18,10 +19,11 @@ of just kicking them.
 5. [Permissions](#permissions)
 6. [Configuration](#configuration)
 7. [Storage](#storage)
-8. [Messages & languages](#messages--languages)
-9. [Status & troubleshooting](#status--troubleshooting)
-10. [Upgrading](#upgrading)
-11. [For developers](#for-developers)
+8. [Logging](#logging)
+9. [Messages & languages](#messages--languages)
+10. [Status & troubleshooting](#status--troubleshooting)
+11. [Upgrading](#upgrading)
+12. [For developers](#for-developers)
 
 ## Overview
 
@@ -93,7 +95,25 @@ nobody: the client mod is told what would be needed, as suggestions. Leave it on
 so the queue fills with what your players really use, decide on those mods, then set it to `false`.
 
 Permissions can't be checked during a login (there is no player yet), so there is no bypass
-permission; exceptions for single players follow with the staff commands.
+permission. Instead, staff exempt single players for a while (`/mods exempt`): their mods are still
+checked and recorded, but they aren't refused until the exemption ends.
+
+**For staff:**
+
+1. In report-only mode, let players join for a few days. Everything they use that nobody decided on
+   yet collects in the **approval queue**.
+2. Open it with `/mods queue`: one button per mod or pack, most used first, with how many players use
+   it. Click one, then **Allow**, **Recommend**, **Require** or **Block**. The decision counts for
+   everyone from the next login; the next entry is shown. Staff with `omodcontrol.admin.rules` are told
+   on join how much is waiting.
+3. Mods you already know about can be decided directly: `/mods add sodium required` (by the Modrinth
+   URL name or id). For files that aren't on Modrinth, or a single exact file, use `/mods rule`.
+4. Turn `check.report-only` off once the queue is sorted.
+5. Support case: `/mods inspect <player>` shows the player's last check and what their mods mean under
+   the rules as they are now. If needed, `/mods exempt <player> 30 <reason>` lets them in for 30
+   minutes while it is sorted out.
+
+Every change is logged with who made it ([Logging](#logging)) and shown with `/mods history`.
 
 What is stored per player: the mods and packs they were last seen with (for the approval queue), and
 their last check with its result (for inspecting support cases). See [Storage](#storage).
@@ -109,6 +129,19 @@ their last check with its result (for inspecting support cases). See [Storage](#
 | `/mods reload` | Reloads the configuration and language files | `omodcontrol.admin.reload` |
 | `/mods status` | Shows the plugin's status and diagnostics | `omodcontrol.admin.status` |
 | `/mods storage migrate <from> <to> [confirm]` | Copies all data to another storage type | `omodcontrol.admin.storage` |
+| `/mods queue` | The approval queue (a dialog; a list for the console) | `omodcontrol.admin.rules` |
+| `/mods add <project> <decision>` | Decides on a Modrinth project, by URL name (`sodium`) or id (`AANobbMI`) | `omodcontrol.admin.rules` |
+| `/mods rule <project\|file\|mod> <id> <decision>` | Decides on a project id, an exact file (its SHA-512) or a mod id, without asking Modrinth | `omodcontrol.admin.rules` |
+| `/mods remove <project\|file\|mod> <id> [confirm]` | Removes a rule (asks for confirmation) | `omodcontrol.admin.rules` |
+| `/mods minversion <project-id> <version\|none> [grace-days]` | Oldest allowed version of a project (Modrinth version id or number, for `check.game-version`); older ones are let in with a reminder for up to 365 grace days. `none` removes it | `omodcontrol.admin.rules` |
+| `/mods rules [page]` | Lists every rule, required ones first | `omodcontrol.admin.inspect` |
+| `/mods inspect <player>` | A player's last check, under the current rules | `omodcontrol.admin.inspect` |
+| `/mods exempt <player> <minutes> [reason]` | Lets a player join without being refused (up to 60 minutes; longer needs `omodcontrol.admin.exempt-long`) | `omodcontrol.admin.exempt` |
+| `/mods unexempt <player>` | Ends an exemption | `omodcontrol.admin.exempt` |
+| `/mods history [page]` | Logged staff actions, newest first | `omodcontrol.admin.history` |
+
+Decisions are `required`, `recommended`, `allowed` and `blocked`. Player names also work for players
+who were refused and never got in (they are known from their checks).
 
 The console may use every command. Players only see the commands they have permission for.
 
@@ -122,11 +155,24 @@ The console may use every command. Players only see the commands they have permi
 | `omodcontrol.admin.reload` | `/mods reload` | false |
 | `omodcontrol.admin.status` | `/mods status` | false |
 | `omodcontrol.admin.storage` | `/mods storage migrate` | false |
+| `omodcontrol.admin.rules` | Changing rules: `/mods queue`, `add`, `rule`, `remove`, `minversion` | false |
+| `omodcontrol.admin.inspect` | `/mods rules`, `/mods inspect` | false |
+| `omodcontrol.admin.exempt` | `/mods exempt` (up to 60 minutes), `/mods unexempt` | false |
+| `omodcontrol.admin.exempt-long` | Exemptions longer than 60 minutes | false |
+| `omodcontrol.admin.history` | `/mods history` | false |
 | `omodcontrol.command.*` | All player commands | false |
 | `omodcontrol.admin.*` | All admin actions | false |
 | `omodcontrol.*` | Everything | false |
 
-Recommended setup: give players `omodcontrol.command.*`, admins `omodcontrol.*`.
+Recommended setup:
+
+| Group | Permissions |
+|---|---|
+| Players | `omodcontrol.command.*` |
+| Support / moderators | `omodcontrol.command.*`, `omodcontrol.admin.inspect`, `omodcontrol.admin.exempt`, `omodcontrol.admin.history` |
+| Admins | `omodcontrol.*` |
+
+Only admins change rules; moderators can look at everything and let a player in for up to an hour.
 
 ## Configuration
 
@@ -145,6 +191,9 @@ Recommended setup: give players `omodcontrol.command.*`, admins `omodcontrol.*`.
 | `check.loader` | `fabric` | `fabric` | Mod loader that downloads are for (only Fabric is supported) |
 | `check.pack-url` | `https://` link or `""` | `""` | Your modpack, shown to players without the client mod |
 | `modrinth.contact` | text, max 100 | `""` | How Modrinth can reach you (sent with every request, as Modrinth asks) |
+| `logging.files` | true/false | `true` | One line per staff action in `logs/YYYY-MM-DD.log` |
+| `logging.history` | true/false | `true` | Keep staff actions in the storage (`/mods history`) |
+| `logging.keep-days` | 0-36500 | `0` | Delete log files and history entries older than this; 0 keeps them forever |
 | `storage.type` | `yaml`, `sqlite`, `mysql` | `sqlite` | Where data is stored (see [Storage](#storage)) |
 | `storage.mysql.host` | text | `localhost` | MySQL/MariaDB server |
 | `storage.mysql.port` | 1-65535 | `3306` | |
@@ -189,6 +238,40 @@ problem is fixed and `/mods reload` is run.
 
 The source data is never changed or deleted by a migration.
 
+## Logging
+
+Every staff action is logged once, after it succeeded:
+
+| Action | When | Fields |
+|---|---|---|
+| `RULE_SET` | A rule was set or changed (`add`, `rule`, the queue) | `subject`, `name`, `decision`, `before` (the old decision or `none`) |
+| `RULE_REMOVED` | A rule was removed | `subject`, `name`, `decision` |
+| `MIN_VERSION_SET` | A minimum version was set | `subject`, `name`, `version`, `version-id`, `grace-until` |
+| `MIN_VERSION_CLEARED` | A minimum version was removed | `subject`, `name` |
+| `EXEMPT_ADDED` | A player was exempted | `player`, `player-uuid`, `minutes`, `until`, `reason` |
+| `EXEMPT_REMOVED` | An exemption was ended | `player`, `player-uuid` |
+
+The actor is the staff member (name and UUID), or `#oModControl` when no player was behind it (the
+console, RCON, command blocks).
+
+- **Log files** (`logging.files`): `plugins/oModControl/logs/YYYY-MM-DD.log`, one line per action, in
+  the server's time zone, e.g.
+
+  ```
+  2026-10-31T23:10:04+01:00 oModControl EXEMPT_ADDED actor=Steve uuid=069a79f4-44e9-4726-a5be-fca90e38aaf5 player=Alex player-uuid=853c80ef-3c37-49fd-aa49-938b674adae6 minutes=60 until=2026-11-01T00:10:04Z reason="lost his mods folder"
+  ```
+
+  Values with spaces, `"` or `=` are quoted; player-written text is cut to 100 characters.
+- **History** (`logging.history`): the same entries in the storage, shown with `/mods history`.
+- **CoreProtect:** oModControl changes no blocks and moves no items, so nothing goes to CoreProtect.
+- **Retention:** `logging.keep-days` deletes older log files and history entries, at startup and once
+  a day; `0` keeps them forever.
+
+**Personal data, for your privacy documents:** the plugin stores per player their name and UUID, the
+mods and packs they were last seen with (deleted after 90 days without being seen again), their last
+check with its result, and exemptions. Staff actions are kept in the log files and the history as
+long as `logging.keep-days` says.
+
 ## Messages & languages
 
 All texts are in `plugins/oModControl/lang/en.yml` and `de.yml`. Players see the language of their
@@ -212,6 +295,7 @@ Tags you can use everywhere: `<prefix>` and the palette tags `<primary>`, `<sepa
 | Config | Problems in config.yml | Shows the setting, your value and the default used |
 | Dependencies | SQLite driver, MySQL driver, HikariCP | Missing drivers for the active storage type fail the check |
 | Mod check | Number of rules and known files | Fails while the storage is locked (nobody is checked). Warns when Modrinth failed in the last 10 minutes, when downloads for required mods couldn't be found, and while report-only mode is on |
+| Logging | Which logs are written and how long they are kept | Warns when both log files and history are off |
 
 The same checks run on startup and after `/mods reload` (one summary line in the console).
 
@@ -243,6 +327,9 @@ and key. Each backend stores each type the same way:
 | Projects | `projects` | `id` | `slug`, `title`, `type`, `checked` |
 | Sightings | `sightings` | `subject`, `player` | `player_name`, `kind`, `mod_id`, `version`, `file_name`, `first_seen`, `last_seen` |
 | Reports | `reports` | `player` | `name`, `checked_at`, `result`, `rule_version`, `companion`, `entries`, `actions` |
+| History | `history` | `id` | `at`, `action`, `actor_name`, `actor_id`, `target_name`, `target_id`, `details` |
+| Exemptions | `exemptions` | `player` | `name`, `until_at`, `by_id`, `by_name`, `reason`, `created` |
+| Players | `players` | `id` | `name`, `last_check` |
 
 Services use `StorageManager.table(type)`; every call is asynchronous and runs in order on the
 backend's storage thread. A new type is migrated by `storage migrate` as soon as it is listed in
