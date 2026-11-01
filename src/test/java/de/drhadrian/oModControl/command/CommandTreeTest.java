@@ -152,7 +152,7 @@ class CommandTreeTest extends PluginTestBase {
         final List<String> info = messages(this.guest);
         assertEquals(3, info.size(), info.toString());
         assertTrue(info.getLast().contains(this.plugin.getPluginMeta().getVersion()), info.toString());
-        assertTrue(info.getLast().contains("DrHadrian"), info.toString());
+        assertTrue(info.getLast().contains(String.join(", ", this.plugin.getPluginMeta().getAuthors())), "authors come from the metadata: " + info);
         this.run("mods version", this.as(this.guest));
         final List<String> version = messages(this.guest);
         assertTrue(version.getFirst().startsWith("Mods » oModControl " + this.plugin.getPluginMeta().getVersion()), version.toString());
