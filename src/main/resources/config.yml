@@ -73,3 +73,22 @@ logging:
   history: true
   # Delete log files and history entries older than this many days; 0 keeps them forever.
   keep-days: 0
+
+# The server's modpack: every required and recommended Modrinth project at one exact version
+# (/mods pack). Players install it in their launcher, NoRisk players use the NoRisk edition.
+pack:
+  name: "Server modpack"
+  # A short description (optional, at most 256 characters).
+  summary: ""
+  # The Fabric Loader version the pack names, e.g. 0.17.2. Needed to build the pack.
+  fabric-loader: ""
+  # The Modrinth project of the oModControl client mod (its id or URL name); it is added as required.
+  companion-project: ""
+  # Uploading new pack versions to your own Modrinth project. Create the project once on modrinth.com,
+  # then fill in its id or URL name and a personal access token with the "Create versions" scope
+  # (modrinth.com > Settings > Personal access tokens). The token is never shown or logged.
+  modrinth:
+    project: ""
+    token: ""
+    # listed or unlisted: how uploaded versions appear on the project page.
+    status: listed

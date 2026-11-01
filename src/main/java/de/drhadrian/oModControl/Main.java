@@ -25,6 +25,9 @@ import de.drhadrian.oModControl.health.HealthCheckRunner;
 import de.drhadrian.oModControl.health.LanguagesCheck;
 import de.drhadrian.oModControl.health.LoggingCheck;
 import de.drhadrian.oModControl.health.ModCheck;
+import de.drhadrian.oModControl.health.ModpackCheck;
+import de.drhadrian.oModControl.pack.PackCommands;
+import de.drhadrian.oModControl.pack.PackService;
 import de.drhadrian.oModControl.health.StorageCheck;
 import de.drhadrian.oModControl.health.VersionCheck;
 import de.drhadrian.oModControl.listener.PlayerListener;
@@ -86,6 +89,7 @@ public class Main extends JavaPlugin {
     private ActionLog actions;
     private ModrinthClient modrinthClient;
     private RuleService ruleService;
+    private PackService packs;
     private final List<Threads.Repeating> tasks = new ArrayList<>();
     /** Where code runs (Paper and Folia); see {@link Threads}. */
     private final Threads threads = new Threads(this);
@@ -144,6 +148,17 @@ public class Main extends JavaPlugin {
         this.migrations = new StorageCommands(this, this.storage, this.dialogs, this.texts.format(), this.mainThread);
         final HistoryCommands history = new HistoryCommands(this.storage, this.texts, this.mainThread, this.getSLF4JLogger());
         this.ruleService = new RuleService(this.checks, this.storage, this.actions, this.async, System::currentTimeMillis, this.getSLF4JLogger());
+        this.packs = new PackService(this.storage, this.checks, this.modrinthClient, this.actions, this.config.pack(), this.mainThread,
+            System::currentTimeMillis, this.getSLF4JLogger());
+        this.packs.load();
+        final PackService pack = this.packs;
+        this.checks.packSource(pack::files);
+        this.checks.refreshInstalls();
+        // The pack follows every rule change, and catches up once after startup.
+        this.ruleService.afterChange(pack::sync);
+        this.mainThread.execute(pack::sync);
+        final PackCommands packCommands = new PackCommands(this.packs, this.checks, new File(this.getDataFolder(), "packs"), this.texts, this.async,
+            this.getSLF4JLogger());
         final RuleCommands rules = new RuleCommands(this.ruleService, this.checks, this.modrinthClient, this.dialogs, this.texts, this.mainThread,
             System::currentTimeMillis, this.getSLF4JLogger());
         final ExemptService exempts = new ExemptService(this.checks, this.storage, this.actions, System::currentTimeMillis, this.getSLF4JLogger());
@@ -152,7 +167,7 @@ public class Main extends JavaPlugin {
         final QueueCommands queue = new QueueCommands(this.checks, this.ruleService, this.storage, this.dialogs, this.texts, this.mainThread,
             this.getSLF4JLogger());
         this.getServer().getPluginManager().registerEvents(new StaffNotice(queue::compute, this.getSLF4JLogger()), this);
-        this.command = new ModsCommand(this, this.migrations, history, rules, players, queue, this.threads);
+        this.command = new ModsCommand(this, this.migrations, history, rules, players, queue, packCommands, this.threads);
         final ModsCommand tree = this.command;
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
             event.registrar().register(tree.build(), "Client mod control: required, allowed and blocked mods."));
@@ -228,6 +243,11 @@ public class Main extends JavaPlugin {
         return this.ruleService;
     }
 
+    /** The modpack (for commands and tests). */
+    public PackService packs() {
+        return this.packs;
+    }
+
     /** The staff action log. */
     public ActionLog actions() {
         return this.actions;
@@ -251,6 +271,7 @@ public class Main extends JavaPlugin {
         runner.register(new LanguagesCheck(NAMESPACE, this.translations));
         runner.register(new ConfigCheck(NAMESPACE, () -> this.configProblems));
         runner.register(new ModCheck(NAMESPACE, this.checks, System::currentTimeMillis));
+        runner.register(new ModpackCheck(NAMESPACE, this.packs));
         runner.register(new LoggingCheck(NAMESPACE, () -> this.actions.settings()));
         runner.register(new DependenciesCheck(NAMESPACE, this.getClass().getClassLoader(), () -> {
             final StorageSettings settings = this.storage.settings();
@@ -374,6 +395,7 @@ public class Main extends JavaPlugin {
         }
         this.checks.settings(this.config.check());
         this.actions.settings(this.config.logging());
+        this.packs.settings(this.config.pack());
         this.reopenStorage(loaded.storage(), false);
     }
 
@@ -400,6 +422,9 @@ public class Main extends JavaPlugin {
         }
         if (this.storage.reopen(settings)) {
             this.checks.load(); // the rules and known files of the (new) storage
+            this.packs.load();
+            this.checks.refreshInstalls();
         }
+        this.packs.sync();
     }
 }

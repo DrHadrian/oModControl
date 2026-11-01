@@ -37,11 +37,14 @@ public final class ModsCommand {
     private final RuleCommands rules;
     private final PlayerCommands players;
     private final QueueCommands queue;
+    private final de.drhadrian.oModControl.pack.PackCommands pack;
     private final Threads threads;
 
     public ModsCommand(final Main plugin, final StorageCommands storage, final HistoryCommands history, final RuleCommands rules,
-                       final PlayerCommands players, final QueueCommands queue, final Threads threads) {
+                       final PlayerCommands players, final QueueCommands queue, final de.drhadrian.oModControl.pack.PackCommands pack,
+                       final Threads threads) {
         this.queue = queue;
+        this.pack = pack;
         this.plugin = plugin;
         this.storage = storage;
         this.history = history;
@@ -68,7 +71,8 @@ public final class ModsCommand {
                 .executes(this.safe(ctx -> this.status(ctx.getSource().getSender()))))
             .then(this.storage.tree(this::safe))
             .then(this.history.tree(this::safe))
-            .then(this.queue.tree(this::safe));
+            .then(this.queue.tree(this::safe))
+            .then(this.pack.tree(this::safe));
         for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.rules.tree(this::safe)) {
             root.then(branch);
         }
@@ -138,6 +142,8 @@ public final class ModsCommand {
         new HelpEntry("inspect <player>", "inspect", Permissions.INSPECT),
         new HelpEntry("exempt <player> <minutes> [reason]", "exempt", Permissions.EXEMPT),
         new HelpEntry("unexempt <player>", "unexempt", Permissions.EXEMPT),
+        new HelpEntry("pack", "pack", Permissions.PACK),
+        new HelpEntry("pack build", "pack-build", Permissions.PACK),
         new HelpEntry("history [page]", "history", Permissions.HISTORY),
         new HelpEntry("storage migrate <from> <to>", "storage", Permissions.STORAGE));
 

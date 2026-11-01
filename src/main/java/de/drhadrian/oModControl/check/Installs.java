@@ -62,15 +62,24 @@ public final class Installs {
      * done; never fails.
      *
      * @param projectType the project's type ({@code mod}, {@code resourcepack}, ...) by id, when known (packs aren't filtered by loader)
+     * @param pack        the modpack's files by project: players are offered exactly these versions, Modrinth isn't asked
      */
     public CompletableFuture<Void> refresh(final RuleSet rules, final String loader, final String gameVersion,
-                                           final Function<String, @Nullable ProjectRecord> projectType) {
+                                           final Function<String, @Nullable ProjectRecord> projectType,
+                                           final java.util.Map<String, de.drhadrian.oModControl.storage.PackFileRecord> pack) {
         final Set<String> wanted = wanted(rules);
         final Map<String, Checker.Install> before = this.byProject;
         final Map<String, Checker.Install> next = new HashMap<>();
         final List<String> problems = new ArrayList<>();
         final List<CompletableFuture<Void>> lookups = new ArrayList<>();
         for (final String project : wanted) {
+            final de.drhadrian.oModControl.storage.PackFileRecord inPack = pack.get(project);
+            if (inPack != null) {
+                synchronized (next) {
+                    next.put(project, new Checker.Install(project, inPack.name(), inPack.version(), inPack.url(), inPack.sha512(), inPack.fileName()));
+                }
+                continue;
+            }
             final ProjectRecord known = projectType.apply(project);
             final boolean pack = known != null && !known.type().isEmpty() && !"mod".equals(known.type());
             final RuleRecord rule = rules.project(project);

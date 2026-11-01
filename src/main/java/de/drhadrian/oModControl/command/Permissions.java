@@ -29,12 +29,14 @@ public final class Permissions {
     public static final String EXEMPT = "omodcontrol.admin.exempt";
     /** Exemptions longer than an hour. */
     public static final String EXEMPT_LONG = "omodcontrol.admin.exempt-long";
+    /** The modpack: {@code /mods pack ...}, updates, rollback, game version changes. */
+    public static final String PACK = "omodcontrol.admin.pack";
     /** {@code /mods history}: the logged staff actions. */
     public static final String HISTORY = "omodcontrol.admin.history";
 
     /** Every concrete command/admin permission (no wildcards). */
     public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, STORAGE, RULES, INSPECT, EXEMPT, EXEMPT_LONG,
-        HISTORY);
+        PACK, HISTORY);
 
     /** Permissions that are flags rather than commands: declared in plugin.yml, in no wildcard, not in {@link #ALL}. */
     public static final List<String> FLAGS = List.of();

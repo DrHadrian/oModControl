@@ -89,8 +89,25 @@ public final class RecordType<R> {
         r -> new Object[]{r.id(), r.name(), r.lastCheck()},
         v -> new PlayerRecord((java.util.UUID) v[0], (String) v[1], (Long) v[2]));
 
+    /** The server's modpack: one exact version per project. */
+    public static final RecordType<PackFileRecord> PACK = new RecordType<>("pack files", "pack",
+        List.of(Field.id("project"), Field.id("name"), Field.id("folder"), Field.id("version"), Field.id("version_number"), Field.text("file_name"),
+            Field.text("url"), Field.id("sha1"), Field.id("sha512"), Field.number("size"), Field.id("client"), Field.bool("pinned"),
+            Field.number("published")), 1, List.of(),
+        r -> new Object[]{r.project(), r.name(), r.folder(), r.version(), r.versionNumber(), r.fileName(), r.url(), r.sha1(), r.sha512(), r.size(),
+            r.client(), r.pinned(), r.published()},
+        v -> new PackFileRecord((String) v[0], (String) v[1], (String) v[2], (String) v[3], (String) v[4], (String) v[5], (String) v[6],
+            (String) v[7], (String) v[8], (Long) v[9], (String) v[10], (Boolean) v[11], (Long) v[12]));
+
+    /** Earlier pack contents, for rollback. */
+    public static final RecordType<PackSnapshotRecord> PACK_SNAPSHOTS = new RecordType<>("pack snapshots", "pack_snapshots",
+        List.of(Field.id("pack_version"), Field.number("created"), Field.text("files")), 1, List.of(List.of("created")),
+        r -> new Object[]{r.packVersion(), r.created(), r.files()},
+        v -> new PackSnapshotRecord((String) v[0], (Long) v[1], (String) v[2]));
+
     /** Every data type, in migration order. */
-    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS, HISTORY, EXEMPTIONS, PLAYERS);
+    public static final List<RecordType<?>> ALL = List.of(STATE, RULES, FILES, PROJECTS, SIGHTINGS, REPORTS, HISTORY, EXEMPTIONS, PLAYERS, PACK,
+        PACK_SNAPSHOTS);
 
     // ------------------------------------------------------------------
 

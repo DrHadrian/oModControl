@@ -42,7 +42,11 @@ final class SampleData {
                 odd ? null : new UUID(8, i), "subject=project:AANobb" + i + " decision=\"required\""),
             new ExemptionRecord(player, "Stéve_" + i, 10_000L + i, odd ? null : new UUID(9, i), odd ? "#oModControl" : "Admin",
                 odd ? "" : "lost his \"mods\" folder", 9_000L + i),
-            new PlayerRecord(player, "Stéve_" + i, 11_000L + i));
+            new PlayerRecord(player, "Stéve_" + i, 11_000L + i),
+            new PackFileRecord("AANobb" + i, "Sodium " + i, odd ? "resourcepacks" : "mods", "ver" + i, "0.7." + i, "sodium mc26.3-" + i + ".jar",
+                "https://cdn.modrinth.com/data/AANobb" + i + "/versions/ver" + i + "/sodium.jar", String.format("%040x", i + 1), hash,
+                12_345L + i, odd ? "optional" : "required", odd, 1_700_000_000_000L + i),
+            new PackSnapshotRecord("1.0." + i, 13_000L + i, "[{\"project\":\"AANobb" + i + "\"}]"));
     }
 
     /** Puts every record into its table. */
@@ -67,6 +71,8 @@ final class SampleData {
             case HistoryRecord r -> RecordType.HISTORY;
             case ExemptionRecord r -> RecordType.EXEMPTIONS;
             case PlayerRecord r -> RecordType.PLAYERS;
+            case PackFileRecord r -> RecordType.PACK;
+            case PackSnapshotRecord r -> RecordType.PACK_SNAPSHOTS;
             default -> throw new IllegalArgumentException(record.getClass().getName());
         };
     }

@@ -40,8 +40,8 @@ public final class ModrinthClient {
         this.http = http;
     }
 
-    /** A file of a version. */
-    public record VersionFile(String url, String fileName, String sha512, boolean primary, long size) {
+    /** A file of a version; both hashes are lower-case hex ("" when Modrinth left one out). */
+    public record VersionFile(String url, String fileName, String sha512, String sha1, boolean primary, long size) {
     }
 
     /**
@@ -210,6 +210,7 @@ public final class ModrinthClient {
             final JsonObject f = element.getAsJsonObject();
             final JsonObject hashes = f.has("hashes") && f.get("hashes").isJsonObject() ? f.getAsJsonObject("hashes") : new JsonObject();
             files.add(new VersionFile(text(f, "url"), text(f, "filename"), text(hashes, "sha512").toLowerCase(Locale.ROOT),
+                text(hashes, "sha1").toLowerCase(Locale.ROOT),
                 f.has("primary") && f.get("primary").isJsonPrimitive() && f.get("primary").getAsBoolean(), number(f, "size")));
         }
         return new Version(text(o, "id"), text(o, "project_id"), text(o, "version_number"), text(o, "version_type"),

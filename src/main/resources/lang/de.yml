@@ -45,6 +45,8 @@ omodcontrol:
     status: "Zeigt Status und Diagnose des Plugins."
     storage: "Kopiert alle Daten in einen anderen Speichertyp."
     history: "Zeigt die protokollierten Team-Aktionen."
+    pack: "Zeigt, was im Modpack ist."
+    pack-build: "Schreibt die Modpack-Datei (.mrpack)."
     queue: "Zeigt, was Spieler nutzen, worüber noch niemand entschieden hat."
     add: "Entscheidet über ein Modrinth-Projekt (per ID oder URL-Name)."
     rule: "Entscheidet über ein Projekt, eine genaue Datei oder eine Mod-ID."
@@ -161,6 +163,19 @@ omodcontrol:
     more-problems: "<muted>  und <count> weitere zum Ansehen"
     fine: "<muted>  <count> weitere sind in Ordnung"
 
+  # /mods pack
+  pack:
+    info-empty: "<prefix><muted>Das Modpack ist leer. Pflicht- und empfohlene Modrinth-Projekte kommen von selbst hinein."
+    info-header: "<prefix><primary><name></primary> <muted>Version <version>"
+    info-files: "<separator>  • </separator>Dateien: <hl><required></hl> Pflicht, <hl><optional></hl> optional"
+    info-game: "<separator>  • </separator>Minecraft <hl><game></hl> · Fabric Loader <hl><loader></hl>"
+    loader-missing: "<warn>nicht eingetragen (pack.fabric-loader)</warn>"
+    info-publish: "<separator>  • </separator>Modrinth-Projekt: <hl><project></hl>"
+    info-no-publish: "<separator>  • </separator>Modrinth-Projekt: <muted>nicht eingerichtet (pack.modrinth)"
+    info-problem: "<separator>  • </separator><warn><problem>"
+    built: "<prefix><success><hl><file></hl> geschrieben."
+    build-failed: "<prefix><error>Das Modpack kann nicht gebaut werden: <reason>."
+
   # /mods history
   history:
     header: "<prefix><primary>Verlauf</primary> <muted>Seite <page>"
@@ -204,6 +219,7 @@ omodcontrol:
       dependencies: "Abhängigkeiten"
       mods: "Mod-Prüfung"
       logging: "Protokoll"
+      modpack: "Modpack"
     no-problems: "Keine Probleme"
     problems-one: "1 Problem"
     problems: "<count> Probleme"
@@ -237,6 +253,11 @@ omodcontrol:
     check-off: "aus, solange der Speicher gesperrt ist"
     check-modrinth: "Modrinth: <reason>"
     check-downloads: "Downloads fehlen: <problems>"
+    modpack-empty: "leer"
+    modpack-value: "Version <version> · <count> Dateien"
+    modpack-no-loader: "trage pack.fabric-loader in die config.yml ein, um es zu bauen"
+    modpack-no-token: "pack.modrinth.project ist eingetragen, pack.modrinth.token aber nicht"
+    modpack-problem: "<problem>"
     logging-files: "Logdateien"
     logging-history: "Verlauf"
     logging-forever: "für immer behalten"

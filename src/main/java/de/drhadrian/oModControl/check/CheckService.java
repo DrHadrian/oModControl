@@ -72,6 +72,8 @@ public final class CheckService {
     private final Logger logger;
     private volatile RuleSet rules = RuleSet.EMPTY;
     private volatile CheckSettings settings;
+    /** The modpack's files by project (set by the plugin once the pack is loaded). */
+    private volatile java.util.function.Supplier<Map<String, de.drhadrian.oModControl.storage.PackFileRecord>> pack = Map::of;
     /** Players the check has seen, by lower-case name (read from any thread). */
     private final Map<String, PlayerRecord> known = new ConcurrentHashMap<>();
     /** Exemptions by player (read by logins on async threads, changed on the global thread). */
@@ -163,10 +165,15 @@ public final class CheckService {
         }
     }
 
+    /** Where the modpack's files come from, so players are offered the pack's versions. */
+    public void packSource(final java.util.function.Supplier<Map<String, de.drhadrian.oModControl.storage.PackFileRecord>> source) {
+        this.pack = source;
+    }
+
     /** Looks the downloads for required, recommended and minimum-version projects up again, in the background. */
     public CompletableFuture<Void> refreshInstalls() {
         final CheckSettings now = this.settings;
-        return this.installs.refresh(this.rules, now.loader(), now.gameVersion(), this.files::project);
+        return this.installs.refresh(this.rules, now.loader(), now.gameVersion(), this.files::project, this.pack.get());
     }
 
     /** A player the check has seen, by name (any case). */

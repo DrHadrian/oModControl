@@ -47,6 +47,9 @@ permissions:
   omodcontrol.admin.exempt-long:
     description: "Give exemptions longer than an hour (with omodcontrol.admin.exempt)."
     default: false
+  omodcontrol.admin.pack:
+    description: "Manage the modpack: /mods pack, updates, rollback and game version changes."
+    default: false
   omodcontrol.admin.history:
     description: "Use /mods history (the logged staff actions)."
     default: false
@@ -68,6 +71,7 @@ permissions:
       omodcontrol.admin.inspect: true
       omodcontrol.admin.exempt: true
       omodcontrol.admin.exempt-long: true
+      omodcontrol.admin.pack: true
       omodcontrol.admin.history: true
   omodcontrol.*:
     description: "Everything in oModControl."

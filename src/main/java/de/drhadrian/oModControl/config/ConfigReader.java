@@ -1,6 +1,7 @@
 package de.drhadrian.oModControl.config;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -81,6 +82,11 @@ public final class ConfigReader {
         }
         this.problem(key, raw, "a number from " + min + " to " + max, def);
         return def;
+    }
+
+    /** The value as it is in the file (null when missing), for settings that are checked by the caller. */
+    public @Nullable Object raw(final String key) {
+        return this.config.get(key);
     }
 
     /** A string; numbers and booleans are accepted as their text, lists and sections are not. */

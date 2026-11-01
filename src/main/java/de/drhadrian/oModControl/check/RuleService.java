@@ -41,6 +41,8 @@ public final class RuleService {
     private final Executor async;
     private final LongSupplier clock;
     private final Logger logger;
+    /** Runs after every change (the modpack follows the rules). */
+    private volatile Runnable afterChange = () -> { };
 
     public RuleService(final CheckService checks, final StorageManager storage, final ActionLog log, final Executor async, final LongSupplier clock,
                        final Logger logger) {
@@ -50,6 +52,11 @@ public final class RuleService {
         this.async = async;
         this.clock = clock;
         this.logger = logger;
+    }
+
+    /** Sets what runs after every change, on the global thread. */
+    public void afterChange(final Runnable listener) {
+        this.afterChange = listener;
     }
 
     /** Null when changes are possible right now, otherwise why not. */
@@ -144,5 +151,6 @@ public final class RuleService {
             }
         });
         this.checks.refreshInstalls();
+        this.afterChange.run();
     }
 }
