@@ -194,6 +194,21 @@ public final class CheckService {
         }
     }
 
+    /** Deletes sightings older than {@link Queue#SIGHTING_DAYS} (once a day), so the queue shows what players use now. */
+    public void pruneSightings() {
+        if (!this.storage.writable()) {
+            return;
+        }
+        this.storage.table(RecordType.SIGHTINGS).removeOlderThan("last_seen", this.clock.getAsLong() - Queue.SIGHTING_DAYS * 86_400_000L)
+            .whenComplete((removed, error) -> {
+                if (error != null) {
+                    this.logger.warn("Could not delete old sightings: " + StorageException.reason(error));
+                } else if (removed > 0) {
+                    this.logger.info("Deleted " + removed + " sightings older than " + Queue.SIGHTING_DAYS + " days.");
+                }
+            });
+    }
+
     /** True when logins are checked at all (the storage is available). */
     public boolean active() {
         return !this.storage.locked();

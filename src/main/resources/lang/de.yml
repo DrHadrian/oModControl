@@ -45,6 +45,7 @@ omodcontrol:
     status: "Zeigt Status und Diagnose des Plugins."
     storage: "Kopiert alle Daten in einen anderen Speichertyp."
     history: "Zeigt die protokollierten Team-Aktionen."
+    queue: "Zeigt, was Spieler nutzen, worüber noch niemand entschieden hat."
     add: "Entscheidet über ein Modrinth-Projekt (per ID oder URL-Name)."
     rule: "Entscheidet über ein Projekt, eine genaue Datei oder eine Mod-ID."
     remove: "Entfernt eine Regel."
@@ -97,6 +98,34 @@ omodcontrol:
     list-line: "<separator>  • </separator><hl><name></hl> <muted><subject></muted> <decision><min>"
     list-min: " <muted>· Versionen ab <date>"
     more: "<muted>Mehr: <command>"
+
+  # /mods queue
+  queue:
+    title: "Freigabe-Warteschlange"
+    body: "Mods und Packs, die Spieler nutzen und über die noch niemand entschieden hat, die meistgenutzten zuerst. Klicke eins an, um zu entscheiden."
+    page: "<muted>Seite <page> von <pages>"
+    empty: "Es wartet nichts auf eine Entscheidung."
+    button: "<name> <muted>· <players> Spieler"
+    tooltip: "<muted><kind> · <subject></muted><newline>Zuletzt gesehen <time>"
+    detail-kind: "<muted>Art:</muted> <kind>"
+    detail-subject: "<muted>Regel für:</muted> <subject>"
+    detail-players: "<muted>Spieler:</muted> <hl><players></hl>"
+    detail-last: "<muted>Zuletzt gesehen:</muted> <time>"
+    detail-example: "<muted>Beispiel:</muted> <version> · <file>"
+    allow: "Erlauben"
+    recommend: "Empfehlen"
+    require: "Pflicht machen"
+    block: "Verbieten"
+    kind-mod: "Mod"
+    kind-resource-pack: "Ressourcenpaket"
+    kind-shader-pack: "Shaderpaket"
+    already-decided: "<prefix><warn>Über <hl><name></hl> hat schon jemand anderes entschieden."
+    chat-header: "<prefix><primary>Freigabe-Warteschlange</primary> <muted>(<count>)"
+    chat-line: "<separator>  • </separator><hl><name></hl> <muted><subject> · <players> Spieler"
+    chat-more: "<muted>  und <count> weitere"
+    chat-empty: "<prefix><muted>Es wartet nichts auf eine Entscheidung."
+    notice: "<prefix><hl><count></hl> Mods warten auf eine Entscheidung. <command>"
+    notice-one: "<prefix>Eine Mod wartet auf eine Entscheidung. <command>"
 
   # /mods exempt, unexempt
   exempt:

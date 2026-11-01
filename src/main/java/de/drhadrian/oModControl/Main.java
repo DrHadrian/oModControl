@@ -8,6 +8,8 @@ import de.drhadrian.oModControl.check.LoginGate;
 import de.drhadrian.oModControl.command.HistoryCommands;
 import de.drhadrian.oModControl.command.ModsCommand;
 import de.drhadrian.oModControl.command.PlayerCommands;
+import de.drhadrian.oModControl.command.QueueCommands;
+import de.drhadrian.oModControl.listener.StaffNotice;
 import de.drhadrian.oModControl.command.RuleCommands;
 import de.drhadrian.oModControl.check.ExemptService;
 import de.drhadrian.oModControl.check.RuleService;
@@ -128,8 +130,11 @@ public class Main extends JavaPlugin {
         this.tasks.add(this.threads.asyncTimer(() -> {
             try {
                 log.prune();
+                if (this.checks != null) {
+                    this.checks.pruneSightings();
+                }
             } catch (final RuntimeException e) {
-                this.getSLF4JLogger().error("Error while deleting old logs", e);
+                this.getSLF4JLogger().error("Error while deleting old logs and sightings", e);
             }
         }, 30_000L, 24 * 60 * 60_000L));
         this.startChecks(this.config.check());
@@ -144,7 +149,10 @@ public class Main extends JavaPlugin {
         final ExemptService exempts = new ExemptService(this.checks, this.storage, this.actions, System::currentTimeMillis, this.getSLF4JLogger());
         final PlayerCommands players = new PlayerCommands(this.checks, exempts, this.storage, this.texts, this.mainThread, System::currentTimeMillis,
             this.getSLF4JLogger());
-        this.command = new ModsCommand(this, this.migrations, history, rules, players, this.threads);
+        final QueueCommands queue = new QueueCommands(this.checks, this.ruleService, this.storage, this.dialogs, this.texts, this.mainThread,
+            this.getSLF4JLogger());
+        this.getServer().getPluginManager().registerEvents(new StaffNotice(queue::compute, this.getSLF4JLogger()), this);
+        this.command = new ModsCommand(this, this.migrations, history, rules, players, queue, this.threads);
         final ModsCommand tree = this.command;
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
             event.registrar().register(tree.build(), "Client mod control: required, allowed and blocked mods."));

@@ -19,9 +19,11 @@ import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -77,6 +79,55 @@ public final class Dialogs {
             .action(this.callback(player, p -> Threads.forPlayer(p, () -> p.playSound(Sounds.CLICK))))
             .build();
         this.show(player, title, List.of(DialogBody.plainMessage(render(body, locale))), confirm, cancel, Sounds.WARN);
+    }
+
+    /** Width of menu buttons and text. */
+    static final int MENU_WIDTH = 300;
+
+    /**
+     * One menu button: its label, an optional tooltip, and what a click does (on the global thread,
+     * for the viewer only; it must check everything again).
+     */
+    public record Button(Component label, @Nullable Component tooltip, Consumer<Player> action) {
+    }
+
+    /**
+     * A menu (guideline §6): text, then one button per row; the exit button (Back or Close) comes
+     * last and runs on Escape too.
+     *
+     * @param sound played when it opens; null when it reopens after an action that played its own sound
+     */
+    public void menu(final Player player, final Component title, final List<Component> body, final List<Button> buttons, final Button exit,
+                     final @Nullable Sound sound) {
+        final Locale locale = player.locale();
+        final List<ActionButton> actions = new ArrayList<>();
+        for (final Button button : buttons) {
+            actions.add(this.button(player, button, locale));
+        }
+        final List<DialogBody> text = body.stream().map(line -> (DialogBody) DialogBody.plainMessage(render(line, locale), MENU_WIDTH)).toList();
+        final Dialog dialog = Dialog.create(builder -> builder.empty()
+            .base(DialogBase.builder(title(title, locale))
+                .canCloseWithEscape(true)
+                .pause(false)
+                .body(text)
+                .build())
+            .type(DialogType.multiAction(actions, this.button(player, exit, locale), 1)));
+        this.open.opened(player);
+        // Showing a dialog touches the player: on their own thread (Folia).
+        Threads.forPlayer(player, () -> {
+            player.showDialog(dialog);
+            if (sound != null) {
+                player.playSound(sound);
+            }
+        });
+    }
+
+    private ActionButton button(final Player player, final Button button, final Locale locale) {
+        return ActionButton.builder(render(button.label(), locale))
+            .tooltip(button.tooltip() == null ? null : render(button.tooltip(), locale))
+            .width(MENU_WIDTH)
+            .action(this.callback(player, button.action()))
+            .build();
     }
 
     private void show(final Player player, final Component title, final List<DialogBody> body, final ActionButton confirm,

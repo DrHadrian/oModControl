@@ -36,10 +36,12 @@ public final class ModsCommand {
     private final HistoryCommands history;
     private final RuleCommands rules;
     private final PlayerCommands players;
+    private final QueueCommands queue;
     private final Threads threads;
 
     public ModsCommand(final Main plugin, final StorageCommands storage, final HistoryCommands history, final RuleCommands rules,
-                       final PlayerCommands players, final Threads threads) {
+                       final PlayerCommands players, final QueueCommands queue, final Threads threads) {
+        this.queue = queue;
         this.plugin = plugin;
         this.storage = storage;
         this.history = history;
@@ -65,7 +67,8 @@ public final class ModsCommand {
             .then(Commands.literal("status").requires(has(Permissions.STATUS))
                 .executes(this.safe(ctx -> this.status(ctx.getSource().getSender()))))
             .then(this.storage.tree(this::safe))
-            .then(this.history.tree(this::safe));
+            .then(this.history.tree(this::safe))
+            .then(this.queue.tree(this::safe));
         for (final LiteralArgumentBuilder<CommandSourceStack> branch : this.rules.tree(this::safe)) {
             root.then(branch);
         }
@@ -126,6 +129,7 @@ public final class ModsCommand {
         new HelpEntry("version", "version", Permissions.VERSION),
         new HelpEntry("reload", "reload", Permissions.RELOAD),
         new HelpEntry("status", "status", Permissions.STATUS),
+        new HelpEntry("queue", "queue", Permissions.RULES),
         new HelpEntry("add <project> <decision>", "add", Permissions.RULES),
         new HelpEntry("rule <project|file|mod> <id> <decision>", "rule", Permissions.RULES),
         new HelpEntry("remove <project|file|mod> <id>", "remove", Permissions.RULES),

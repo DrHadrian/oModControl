@@ -45,6 +45,7 @@ omodcontrol:
     status: "Shows the plugin's status and diagnostics."
     storage: "Copies all data to another storage type."
     history: "Shows the logged staff actions."
+    queue: "Shows what players use that nobody decided on yet."
     add: "Decides on a Modrinth project (by its id or URL name)."
     rule: "Decides on a project, an exact file or a mod id."
     remove: "Removes a rule."
@@ -97,6 +98,34 @@ omodcontrol:
     list-line: "<separator>  • </separator><hl><name></hl> <muted><subject></muted> <decision><min>"
     list-min: " <muted>· versions from <date> on"
     more: "<muted>More: <command>"
+
+  # /mods queue
+  queue:
+    title: "Approval queue"
+    body: "Mods and packs players use that nobody decided on yet, most used first. Click one to decide."
+    page: "<muted>Page <page> of <pages>"
+    empty: "Nothing is waiting for a decision."
+    button: "<name> <muted>· <players> players"
+    tooltip: "<muted><kind> · <subject></muted><newline>Last seen <time>"
+    detail-kind: "<muted>Kind:</muted> <kind>"
+    detail-subject: "<muted>Rule for:</muted> <subject>"
+    detail-players: "<muted>Players:</muted> <hl><players></hl>"
+    detail-last: "<muted>Last seen:</muted> <time>"
+    detail-example: "<muted>Example:</muted> <version> · <file>"
+    allow: "Allow"
+    recommend: "Recommend"
+    require: "Require"
+    block: "Block"
+    kind-mod: "Mod"
+    kind-resource-pack: "Resource pack"
+    kind-shader-pack: "Shader pack"
+    already-decided: "<prefix><warn>Someone else already decided on <hl><name></hl>."
+    chat-header: "<prefix><primary>Approval queue</primary> <muted>(<count>)"
+    chat-line: "<separator>  • </separator><hl><name></hl> <muted><subject> · <players> players"
+    chat-more: "<muted>  and <count> more"
+    chat-empty: "<prefix><muted>Nothing is waiting for a decision."
+    notice: "<prefix><hl><count></hl> mods are waiting for a decision. <command>"
+    notice-one: "<prefix>A mod is waiting for a decision. <command>"
 
   # /mods exempt, unexempt
   exempt:
