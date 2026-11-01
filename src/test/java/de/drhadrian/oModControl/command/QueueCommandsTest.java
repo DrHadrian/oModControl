@@ -64,8 +64,8 @@ class QueueCommandsTest extends PluginTestBase {
         while ((next = console.nextComponentMessage()) != null) {
             lines.add(Sources.plain(next));
         }
-        assertEquals("Mods » Approval queue (2)", lines.getFirst(), lines.toString());
-        assertEquals("  • shared.jar file:" + A + " · 2 players", lines.get(1));
+        // MockBukkit's console keeps messages untranslated (Paper's console translates them): the keys show which were sent.
+        assertEquals(List.of("omodcontrol.queue.chat-header", "omodcontrol.queue.chat-line", "omodcontrol.queue.chat-line"), lines);
     }
 
     @Test
