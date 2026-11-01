@@ -285,9 +285,9 @@ public final class CheckService {
         };
         final ReportRecord report = new ReportRecord(player, name, now, result, this.rules.version(), companion, ReportCodec.entries(entries),
             ReportCodec.actions(outcome.verdict().actions()));
-        final PlayerRecord seen = new PlayerRecord(player, name, now);
-        this.known.put(name.toLowerCase(Locale.ROOT), seen);
-        this.storage.table(RecordType.PLAYERS).put(seen).exceptionally(error -> {
+        final PlayerRecord playerRecord = new PlayerRecord(player, name, now);
+        this.known.put(name.toLowerCase(Locale.ROOT), playerRecord);
+        this.storage.table(RecordType.PLAYERS).put(playerRecord).exceptionally(error -> {
             this.logger.warn("Could not save the name of " + name + ": " + StorageException.reason(error));
             return null;
         });
