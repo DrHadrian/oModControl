@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.check.FileLookupTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T22:32:20.068Z" hostname="runnervmnwato" time="0.057">
+  <properties/>
+  <testcase name="whenModrinthIsDownNothingIsRememberedAndTheFailureIsReported()" classname="de.drhadrian.oModControl.check.FileLookupTest" time="0.021"/>
+  <testcase name="filesNotOnModrinthAreAskedAgainWhenStale()" classname="de.drhadrian.oModControl.check.FileLookupTest" time="0.004"/>
+  <testcase name="storedKnowledgeIsLoaded()" classname="de.drhadrian.oModControl.check.FileLookupTest" time="0.002"/>
+  <testcase name="unknownFilesAreAskedOnceAndRemembered()" classname="de.drhadrian.oModControl.check.FileLookupTest" time="0.01"/>
+  <testcase name="entriesWithoutFilesAreNotAsked()" classname="de.drhadrian.oModControl.check.FileLookupTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

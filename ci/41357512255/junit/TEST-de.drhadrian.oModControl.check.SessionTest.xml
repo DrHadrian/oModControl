@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.check.SessionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-01T22:32:26.719Z" hostname="runnervmnwato" time="0.098">
+  <properties/>
+  <testcase name="tooManyEntriesOverAllPartsFail()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.088"/>
+  <testcase name="afterTheEndEverythingIsIgnored()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.0"/>
+  <testcase name="serverMessagesFromTheClientAndGarbageFail()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.001"/>
+  <testcase name="aReportBeforeTheHelloFails()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.0"/>
+  <testcase name="eachChallengeIsNew()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.0"/>
+  <testcase name="aReportWithTheWrongCodeFails()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.001"/>
+  <testcase name="duplicatePartsAndMixedReportsFail()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.001"/>
+  <testcase name="helloChallengeAndAReportInParts()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.001"/>
+  <testcase name="aSecondHelloFails()" classname="de.drhadrian.oModControl.check.SessionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
