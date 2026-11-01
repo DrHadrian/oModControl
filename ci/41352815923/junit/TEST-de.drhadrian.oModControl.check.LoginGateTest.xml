@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.check.LoginGateTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-01T21:37:02.693Z" hostname="runnervmnwato" time="4.94">
+  <properties/>
+  <testcase name="aBrokenReportIsRefused()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.838"/>
+  <testcase name="whenModrinthIsDownUnknownFilesAreLetIn()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.169"/>
+  <testcase name="reportOnlyLetsEveryoneInButStillRecords()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="1.174"/>
+  <testcase name="unlistedModsAreBlockedByDefaultAndSaidWhatToRemove()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.131"/>
+  <testcase name="aClientThatStopsHalfwayIsRefused()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="1.102"/>
+  <testcase name="whatPlayersAreSeenWithIsSavedForTheQueue()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.099"/>
+  <testcase name="requiredModsAreListed()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.082"/>
+  <testcase name="aPlayerWithoutTheClientModIsRefused()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="1.107"/>
+  <testcase name="withoutStorageNobodyIsChecked()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.072"/>
+  <testcase name="theReasonIsInTheClientsLanguage()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.067"/>
+  <testcase name="aPlayerWithAllowedModsIsLetIn()" classname="de.drhadrian.oModControl.check.LoginGateTest" time="0.089"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
