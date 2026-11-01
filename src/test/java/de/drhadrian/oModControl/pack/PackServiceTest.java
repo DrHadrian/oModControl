@@ -15,7 +15,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,14 +55,6 @@ class PackServiceTest extends PluginTestBase {
 
     private PackService packs() {
         return this.plugin.packs();
-    }
-
-    private void tickUntil(final BooleanSupplier done, final String what) {
-        for (int i = 0; i < 200 && !done.getAsBoolean(); i++) {
-            this.server.getScheduler().performOneTick();
-        }
-        assertTrue(done.getAsBoolean(), what);
-        this.settle();
     }
 
     private void rule(final String project, final Decision decision) {

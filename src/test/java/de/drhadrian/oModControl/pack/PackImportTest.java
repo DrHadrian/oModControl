@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.BooleanSupplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -93,14 +92,6 @@ class PackImportTest extends PluginTestBase {
 
     private PackCommands commands() {
         return field(field(this.plugin, "command", ModsCommand.class), "pack", PackCommands.class);
-    }
-
-    private void tickUntil(final BooleanSupplier done, final String what) {
-        for (int i = 0; i < 200 && !done.getAsBoolean(); i++) {
-            this.server.getScheduler().performOneTick();
-        }
-        assertTrue(done.getAsBoolean(), what);
-        this.settle();
     }
 
     @Test

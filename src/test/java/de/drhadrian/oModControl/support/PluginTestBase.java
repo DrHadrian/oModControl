@@ -8,6 +8,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 import java.lang.reflect.Field;
+import java.util.function.BooleanSupplier;
 
 /**
  * Starts a simulated Paper server with oModControl loaded, and shuts it down after each test.
@@ -40,6 +41,27 @@ public abstract class PluginTestBase {
             this.plugin.storage().backend().flush().join();
         }
         this.server.getScheduler().performOneTick();
+    }
+
+    /**
+     * Ticks until {@code done}, for at most ten seconds (async tasks run on real threads, so this
+     * also waits), then settles. Fails with {@code what} when it never got done.
+     */
+    protected void tickUntil(final BooleanSupplier done, final String what) {
+        final long end = System.nanoTime() + 10_000_000_000L;
+        while (!done.getAsBoolean() && System.nanoTime() < end) {
+            this.server.getScheduler().performOneTick();
+            if (!done.getAsBoolean()) {
+                try {
+                    Thread.sleep(2);
+                } catch (final InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(done.getAsBoolean(), what);
+        this.settle();
     }
 
     protected Main main() {
