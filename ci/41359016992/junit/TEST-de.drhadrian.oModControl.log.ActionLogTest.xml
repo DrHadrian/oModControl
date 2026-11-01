@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.log.ActionLogTest" tests="7" skipped="0" failures="1" errors="0" timestamp="2026-11-01T22:50:32.392Z" hostname="runnervmnwato" time="0.212">
+  <properties/>
+  <testcase name="aNewFileAfterMidnight()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.038"/>
+  <testcase name="keepDaysDeletesExactlyTheOldFilesAndEntries()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.051">
+    <failure message="java.nio.file.NoSuchFileException: /tmp/junit-3743870327354778122/logs/notes.txt" type="java.nio.file.NoSuchFileException">java.nio.file.NoSuchFileException: /tmp/junit-3743870327354778122/logs/notes.txt
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:213)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:244)
+	at java.base/java.nio.file.spi.FileSystemProvider.newOutputStream(FileSystemProvider.java:426)
+	at java.base/java.nio.file.Files.newOutputStream(Files.java:215)
+	at java.base/java.nio.file.Files.write(Files.java:3174)
+	at java.base/java.nio.file.Files.writeString(Files.java:3368)
+	at java.base/java.nio.file.Files.writeString(Files.java:3315)
+	at de.drhadrian.oModControl.log.ActionLogTest.keepDaysDeletesExactlyTheOldFilesAndEntries(ActionLogTest.java:109)
+</failure>
+  </testcase>
+  <testcase name="zeroKeepsEverything()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.033"/>
+  <testcase name="anActionGoesToTodaysFileAndTheHistory()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.032"/>
+  <testcase name="eachSwitchStopsOnlyItsOwnLog()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.026"/>
+  <testcase name="aWriteFailureIsAWarningOnly()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.017"/>
+  <testcase name="whileTheStorageIsLockedOnlyTheFileIsWritten()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
