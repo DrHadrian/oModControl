@@ -81,6 +81,11 @@ public final class CheckService {
         return this.rules;
     }
 
+    /** Replaces the rules in memory (RuleService, on the global thread). */
+    void replaceRules(final RuleSet newRules) {
+        this.rules = newRules;
+    }
+
     public CheckSettings settings() {
         return this.settings;
     }

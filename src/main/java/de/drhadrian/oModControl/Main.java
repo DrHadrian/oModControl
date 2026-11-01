@@ -7,6 +7,8 @@ import de.drhadrian.oModControl.check.Installs;
 import de.drhadrian.oModControl.check.LoginGate;
 import de.drhadrian.oModControl.command.HistoryCommands;
 import de.drhadrian.oModControl.command.ModsCommand;
+import de.drhadrian.oModControl.command.RuleCommands;
+import de.drhadrian.oModControl.check.RuleService;
 import de.drhadrian.oModControl.command.Permissions;
 import de.drhadrian.oModControl.command.StorageCommands;
 import de.drhadrian.oModControl.config.ConfigFile;
@@ -78,6 +80,8 @@ public class Main extends JavaPlugin {
     private CheckService checks;
     private LoginGate gate;
     private ActionLog actions;
+    private ModrinthClient modrinthClient;
+    private RuleService ruleService;
     private final List<Threads.Repeating> tasks = new ArrayList<>();
     /** Where code runs (Paper and Folia); see {@link Threads}. */
     private final Threads threads = new Threads(this);
@@ -132,7 +136,10 @@ public class Main extends JavaPlugin {
         this.getServer().getPluginManager().registerEvents(new PlayerListener(this.dialogs.open()), this);
         this.migrations = new StorageCommands(this, this.storage, this.dialogs, this.texts.format(), this.mainThread);
         final HistoryCommands history = new HistoryCommands(this.storage, this.texts, this.mainThread, this.getSLF4JLogger());
-        this.command = new ModsCommand(this, this.migrations, history, this.threads);
+        this.ruleService = new RuleService(this.checks, this.storage, this.actions, this.async, System::currentTimeMillis, this.getSLF4JLogger());
+        final RuleCommands rules = new RuleCommands(this.ruleService, this.checks, this.modrinthClient, this.dialogs, this.texts, this.mainThread,
+            System::currentTimeMillis, this.getSLF4JLogger());
+        this.command = new ModsCommand(this, this.migrations, history, rules, this.threads);
         final ModsCommand tree = this.command;
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
             event.registrar().register(tree.build(), "Client mod control: required, allowed and blocked mods."));
@@ -158,6 +165,7 @@ public class Main extends JavaPlugin {
         final Http http = this.createModrinthHttp(settings);
         this.modrinth = http;
         final ModrinthClient client = new ModrinthClient(http);
+        this.modrinthClient = client;
         final StorageManager store = this.storage;
         final org.slf4j.Logger logger = this.getSLF4JLogger();
         final FileLookup lookup = new FileLookup(client, new FileLookup.Sink() {
@@ -200,6 +208,11 @@ public class Main extends JavaPlugin {
     /** The mod check (for commands and tests). */
     public CheckService checks() {
         return this.checks;
+    }
+
+    /** Changes to the rules (for commands and tests). */
+    public RuleService ruleService() {
+        return this.ruleService;
     }
 
     /** The staff action log. */

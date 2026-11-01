@@ -21,11 +21,15 @@ public final class Permissions {
     public static final String RELOAD = "omodcontrol.admin.reload";
     public static final String STATUS = "omodcontrol.admin.status";
     public static final String STORAGE = "omodcontrol.admin.storage";
+    /** Changing rules: {@code add}, {@code rule}, {@code remove}, {@code minversion}, deciding in the queue. */
+    public static final String RULES = "omodcontrol.admin.rules";
+    /** Looking at rules and players: {@code rules}, {@code inspect}. */
+    public static final String INSPECT = "omodcontrol.admin.inspect";
     /** {@code /mods history}: the logged staff actions. */
     public static final String HISTORY = "omodcontrol.admin.history";
 
     /** Every concrete command/admin permission (no wildcards). */
-    public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, STORAGE, HISTORY);
+    public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, STORAGE, RULES, INSPECT, HISTORY);
 
     /** Permissions that are flags rather than commands: declared in plugin.yml, in no wildcard, not in {@link #ALL}. */
     public static final List<String> FLAGS = List.of();

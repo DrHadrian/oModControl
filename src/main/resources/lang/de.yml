@@ -45,6 +45,11 @@ omodcontrol:
     status: "Zeigt Status und Diagnose des Plugins."
     storage: "Kopiert alle Daten in einen anderen Speichertyp."
     history: "Zeigt die protokollierten Team-Aktionen."
+    add: "Entscheidet über ein Modrinth-Projekt (per ID oder URL-Name)."
+    rule: "Entscheidet über ein Projekt, eine genaue Datei oder eine Mod-ID."
+    remove: "Entfernt eine Regel."
+    minversion: "Legt die älteste erlaubte Version eines Projekts fest."
+    rules: "Listet alle Regeln auf."
 
   # Der Trennbildschirm, wenn die Mod-Prüfung ein Betreten ablehnt (kein Chat: ohne Präfix)
   kick:
@@ -57,6 +62,38 @@ omodcontrol:
     line-update: "<separator>• </separator><hl><name></hl> aktualisieren"
     line-remove: "<separator>• </separator><hl><name></hl> entfernen"
     line-more: "<muted>und <count> weitere</muted>"
+
+  # Entscheidungen, wie sie in Nachrichten erscheinen
+  decision:
+    required: "Pflicht"
+    recommended: "empfohlen"
+    allowed: "erlaubt"
+    blocked: "verboten"
+
+  # /mods add, rule, remove, minversion, rules
+  rules:
+    set: "<prefix><success><hl><name></hl> ist jetzt <hl><decision></hl>."
+    removed: "<prefix><success>Die Regel für <hl><name></hl> wurde entfernt."
+    no-rule: "<prefix><error>Es gibt keine Regel für <hl><subject></hl>."
+    confirm-title: "Regel entfernen?"
+    confirm-body: "<warn>Die Regel für <hl><name></hl> (<decision>) wird gelöscht.</warn> Spieler werden dann geprüft, als hätte niemand darüber entschieden."
+    confirm-console: "<prefix><warn>Wiederhole den Befehl mit <hl>confirm</hl> am Ende, um die Regel zu entfernen."
+    unknown-decision: "<prefix><error><hl><value></hl> ist keine Entscheidung. Nutze required, recommended, allowed oder blocked."
+    bad-target: "<prefix><error><hl><value></hl> ist keine gültige ID für diese Art von Regel."
+    unknown-project: "<prefix><error>Modrinth kennt kein Projekt <hl><project></hl>."
+    modrinth-failed: "<prefix><error>Modrinth konnte nicht gefragt werden: <reason>."
+    minversion-needs-rule: "<prefix><error>Lege zuerst eine Regel für <hl><project></hl> an, z. B. mit /mods add."
+    minversion-blocked: "<prefix><error><hl><name></hl> ist verboten; eine Mindestversion gilt nur für Mods, die Spieler haben dürfen."
+    minversion-cleared: "<prefix><success><hl><name></hl> hat keine Mindestversion mehr."
+    version-not-found: "<prefix><error><hl><name></hl> hat auf Modrinth keine Version <hl><version></hl> für <hl><game></hl>."
+    minversion-set: "<prefix><success><hl><name></hl> braucht Version <hl><version></hl> oder neuer.<grace>"
+    minversion-grace: " <muted>Ältere Versionen werden bis <hl><date></hl> noch zugelassen."
+    list-empty: "<prefix><muted>Es gibt noch keine Regeln. Lege eine mit /mods add an."
+    no-page: "<prefix><muted>Auf dieser Seite ist nichts."
+    list-header: "<prefix><primary>Regeln</primary> <muted>(<count>, Seite <page>)"
+    list-line: "<separator>  • </separator><hl><name></hl> <muted><subject></muted> <decision><min>"
+    list-min: " <muted>· Versionen ab <date>"
+    more: "<muted>Mehr: <command>"
 
   # /mods history
   history:
