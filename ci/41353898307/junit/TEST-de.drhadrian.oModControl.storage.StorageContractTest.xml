@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.storage.StorageContractTest" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-11-01T21:49:56.883Z" hostname="runnervmnwato" time="2.224">
+  <properties/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.014"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.003"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.481"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.021"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.013"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.011"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.055"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.079"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.03"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.015"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.076"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.192"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.007"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.009"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.04"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.092"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.017"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.014"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.053"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.106"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.003"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.008"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.034"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.06"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.032"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.024"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.141"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.162"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.012"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.011"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.048"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.113"/>
+  <testcase name="[1] YAML" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.013"/>
+  <testcase name="[2] SQLITE" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.015"/>
+  <testcase name="[3] MARIADB" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.043"/>
+  <testcase name="[4] MYSQL" classname="de.drhadrian.oModControl.storage.StorageContractTest" time="0.091"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
