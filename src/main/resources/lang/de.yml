@@ -1,0 +1,120 @@
+# oModControl - Deutsche Texte (für Spieler mit deutscher Spielsprache)
+#
+# MiniMessage-Format: https://docs.papermc.io/adventure/minimessage/format/
+# Tags, die überall funktionieren:
+#   <prefix>     das Chat-Präfix ("Mods » ", Name aus prefix-name in der config.yml)
+#   <primary> <separator> <hl> <success> <error> <warn> <muted>   die gemeinsame Farbpalette
+# Jede Nachricht kann außerdem ihre eigenen Werte nutzen, z. B. <player> oder <mod>. Lass sie drin;
+# ein unbekannter Tag wird in der Konsole gemeldet und der Standardtext genutzt.
+# Schlüssel, die nach einem Update fehlen, werden automatisch ergänzt, deine Änderungen bleiben.
+
+omodcontrol:
+
+  # Gemeinsam mit allen Plugins des Netzwerks
+  common:
+    no-permission: "<prefix><error>Dazu hast du keine Berechtigung."
+    player-only: "<prefix><error>Nur Spieler können diesen Befehl nutzen."
+    player-not-found: "<prefix><error>Spieler <hl><player></hl> wurde nicht gefunden."
+    internal-error: "<prefix><error>Etwas ist schiefgelaufen. Bitte melde das einem Admin."
+    reloaded: "<prefix><success>Konfiguration und Sprachdateien neu geladen."
+    reloaded-with-problems: "<prefix><warn>Neu geladen mit <hl><count></hl> Problemen.</warn> Führe <command> für Details aus."
+    click-to-run: "<muted>Klicken zum Ausführen"
+    click-to-insert: "<muted>Klicken zum Einfügen"
+    help-header: "<prefix><primary>Befehle"
+    help-line: "<separator>  • </separator><command> <muted>– <description>"
+    info-footer: "<muted>Version <version> · von <authors>"
+    version: "<prefix><primary><plugin></primary> <hl><version></hl> auf <hl><server></hl> · von <hl><authors></hl>"
+    confirm-button: "Bestätigen"
+    cancel-button: "Abbrechen"
+    back-button: "Zurück"
+    close-button: "Schließen"
+    previous-page: "Vorherige Seite"
+    next-page: "Nächste Seite"
+
+  # /mods info: was das Plugin macht
+  about:
+    line-1: "<prefix>Prüft beim Betreten, welche Client-Mods Spieler nutzen."
+    line-2: "<muted>Das Team legt fest, welche Mods Pflicht, erlaubt oder verboten sind, und Spieler bekommen Hilfe, ihr Setup zu reparieren."
+
+  # Beschreibungen in der Befehlsliste
+  description:
+    help: "Zeigt alle Befehle, die du nutzen kannst."
+    info: "Zeigt, was dieses Plugin macht."
+    version: "Zeigt die Plugin- und Serverversion."
+    reload: "Lädt die Konfiguration und die Sprachdateien neu."
+    status: "Zeigt Status und Diagnose des Plugins."
+    storage: "Kopiert alle Daten in einen anderen Speichertyp."
+
+  # Speichermigration (gemeinsam)
+  storage:
+    same-type: "<prefix><error>Quell- und Zielspeicher sind gleich."
+    not-configured: "<prefix><error><hl><type></hl> ist nicht eingerichtet. Trage zuerst die Einstellungen in der config.yml ein."
+    already-running: "<prefix><error>Es läuft bereits eine Speichermigration."
+    busy: "<prefix><warn>Die Daten werden gerade migriert. Bitte versuche es gleich noch einmal."
+    confirm-title: "Daten überschreiben?"
+    confirm-body: "<warn><hl><to></hl> enthält bereits <hl><count></hl> Einträge. Sie werden durch die Daten aus <hl><from></hl> ersetzt."
+    started: "<prefix>Kopiere Daten von <hl><from></hl> nach <hl><to></hl>…"
+    progress: "<prefix><muted><hl><done></hl> von <hl><total></hl> Einträgen kopiert."
+    finished: "<prefix><success><hl><count></hl> Einträge kopiert und geprüft.</success> <switch>"
+    switch-now: "Jetzt zu <to> wechseln"
+    click-to-switch: "<muted>Klicken, um den Speicher zu wechseln und neu zu laden"
+    switched: "<prefix><success>Jetzt wird <hl><type></hl> als Speicher genutzt."
+    failed: "<prefix><error>Migration fehlgeschlagen: <reason>.</error> Es wurde nichts geändert, weiterhin wird <hl><from></hl> genutzt."
+    unavailable: "<prefix><error>Die Mod-Prüfung ist gerade nicht verfügbar. Bitte melde das einem Admin."
+    unknown-type: "<prefix><error><hl><type></hl> ist kein Speichertyp. Nutze yaml, sqlite oder mysql."
+    confirm-console: "<prefix><warn>Wiederhole den Befehl mit <hl>confirm</hl> am Ende, um diese Daten zu ersetzen."
+
+  # Status-Befehl (gemeinsam)
+  status:
+    header: "<prefix><primary>Status"
+    line-ok: "<separator>  • </separator><name>: <hl><value></hl> <success>✔"
+    line-warn: "<separator>  • </separator><name>: <hl><value></hl> <warn>⚠</warn> <muted><reason>"
+    line-fail: "<separator>  • </separator><name>: <hl><value></hl> <error>✖</error> <muted><reason>"
+    summary: "<muted>OK: <ok> · Warnungen: <warnings> · Fehler: <failed> · <duration>"
+    check:
+      version: "Version"
+      storage: "Speicher"
+      languages: "Sprachdateien"
+      config: "Konfiguration"
+      dependencies: "Abhängigkeiten"
+    no-problems: "Keine Probleme"
+    problems-one: "1 Problem"
+    problems: "<count> Probleme"
+    and-more: "<first> (+<count> weitere)"
+    version-value: "<version> auf <server>"
+    version-untested: "nicht mit dieser Serverversion getestet, getestet: <versions>"
+    storage-value: "<type> · Schema <schema> · <time>"
+    storage-locked: "gesperrt: <reason>. Behebe das und führe dann /mods reload aus"
+    storage-unreachable: "keine Antwort: <reason>"
+    storage-timeout: "keine Antwort innerhalb von <seconds> s"
+    storage-migrating: "eine Migration läuft, Änderungen sind pausiert"
+    storage-slow: "langsam, prüfe die Datenbankverbindung"
+    storage-unknown: "Unbekannt"
+    config-invalid: "<setting> = <value>, nutze <default>"
+    config-unknown: "<setting> ist keine Einstellung"
+    config-unreadable: "<file> ist nicht lesbar, nutze die Standardwerte"
+    config-newer: "von einer neueren Plugin-Version (config-version <version>)"
+    languages-file: "<file>: <details>"
+    languages-added: "<count> ergänzt"
+    languages-removed: "<count> entfernt"
+    languages-invalid: "<count> ungültig"
+    languages-unreadable: "nicht lesbar"
+    languages-skipped: "übersprungen"
+    languages-not-saved: "nicht gespeichert"
+    dependencies-none: "Keine"
+    dependencies-missing: "<names> fehlt, wird für <type> gebraucht"
+    dependencies-optional: "<names> fehlt, nur für eine Migration dorthin nötig"
+    see-log: "siehe Server-Log"
+
+  # Formatierung von Werten (gemeinsam)
+  format:
+    day: "<value> T."
+    hour: "<value> Std."
+    minute: "<value> Min."
+    second: "<value> Sek."
+    item-amount: "<amount>x <item>"
+    coordinates: "<x>, <y>, <z>"
+    world-overworld: "Overworld"
+    world-nether: "Nether"
+    world-end: "The End"
+    millisecond: "<value> ms"

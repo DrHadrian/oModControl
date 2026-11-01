@@ -1,0 +1,37 @@
+package de.drhadrian.oModControl.config;
+
+import org.bukkit.configuration.file.FileConfiguration;
+import org.slf4j.Logger;
+
+import java.util.List;
+
+/**
+ * Snapshot of config.yml values. Rebuilt on reload.
+ *
+ * @param prefixName display name in the chat prefix ({@code Mods »}); plain text
+ * @param problems   invalid values found while loading, for the status check
+ */
+public record PluginConfig(String prefixName, List<ConfigProblem> problems) {
+
+    public static final String DEFAULT_PREFIX = "Mods";
+    /** Longest prefix name (it starts every chat message). */
+    public static final int MAX_PREFIX = 32;
+
+    public PluginConfig {
+        problems = List.copyOf(problems);
+    }
+
+    /**
+     * Reads and validates config.yml. Invalid values are reported (key, bad value, default used)
+     * and replaced by their default; see {@link #problems()}.
+     */
+    public static PluginConfig load(final FileConfiguration c, final Logger logger) {
+        final ConfigReader r = new ConfigReader(c, logger, "config.yml");
+        String prefixName = r.string("prefix-name", DEFAULT_PREFIX).trim();
+        if (prefixName.isEmpty() || prefixName.length() > MAX_PREFIX) {
+            r.problem("prefix-name", prefixName, "1 to " + MAX_PREFIX + " characters", DEFAULT_PREFIX);
+            prefixName = DEFAULT_PREFIX;
+        }
+        return new PluginConfig(prefixName, r.problems());
+    }
+}

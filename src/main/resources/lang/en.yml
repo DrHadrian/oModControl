@@ -1,0 +1,120 @@
+# oModControl - English messages (also used for every client language without its own file)
+#
+# MiniMessage format: https://docs.papermc.io/adventure/minimessage/format/
+# Tags you can use everywhere:
+#   <prefix>     the chat prefix ("Mods » ", name from prefix-name in config.yml)
+#   <primary> <separator> <hl> <success> <error> <warn> <muted>   the shared colour palette
+# Each message can also use its own values, like <player> or <mod>. Keep them; a tag a message
+# doesn't know is reported in the console and the default text is used instead.
+# Keys missing from this file after an update are added automatically, your changes stay.
+
+omodcontrol:
+
+  # Shared with every plugin of the ecosystem
+  common:
+    no-permission: "<prefix><error>You don't have permission to do that."
+    player-only: "<prefix><error>Only players can use this command."
+    player-not-found: "<prefix><error>Player <hl><player></hl> was not found."
+    internal-error: "<prefix><error>Something went wrong. Please tell an admin."
+    reloaded: "<prefix><success>Configuration and language files reloaded."
+    reloaded-with-problems: "<prefix><warn>Reloaded with <hl><count></hl> problems.</warn> Run <command> for details."
+    click-to-run: "<muted>Click to run"
+    click-to-insert: "<muted>Click to insert"
+    help-header: "<prefix><primary>Commands"
+    help-line: "<separator>  • </separator><command> <muted>– <description>"
+    info-footer: "<muted>Version <version> · by <authors>"
+    version: "<prefix><primary><plugin></primary> <hl><version></hl> on <hl><server></hl> · by <hl><authors></hl>"
+    confirm-button: "Confirm"
+    cancel-button: "Cancel"
+    back-button: "Back"
+    close-button: "Close"
+    previous-page: "Previous page"
+    next-page: "Next page"
+
+  # /mods info: what the plugin does
+  about:
+    line-1: "<prefix>Checks which client mods players use when they join."
+    line-2: "<muted>Staff decide which mods are required, allowed or blocked, and players get help to fix their setup."
+
+  # Descriptions in the help list
+  description:
+    help: "Shows all commands you can use."
+    info: "Shows what this plugin does."
+    version: "Shows the plugin and server version."
+    reload: "Reloads the configuration and language files."
+    status: "Shows the plugin's status and diagnostics."
+    storage: "Copies all data to another storage type."
+
+  # Storage migration (shared)
+  storage:
+    same-type: "<prefix><error>Source and target storage are the same."
+    not-configured: "<prefix><error><hl><type></hl> is not configured. Fill in its settings in config.yml first."
+    already-running: "<prefix><error>A storage migration is already running."
+    busy: "<prefix><warn>Data is being migrated right now. Please try again in a moment."
+    confirm-title: "Overwrite data?"
+    confirm-body: "<warn><hl><to></hl> already contains <hl><count></hl> records. They will be replaced with the data from <hl><from></hl>."
+    started: "<prefix>Copying data from <hl><from></hl> to <hl><to></hl>…"
+    progress: "<prefix><muted>Copied <hl><done></hl> of <hl><total></hl> records."
+    finished: "<prefix><success>Copied and verified <hl><count></hl> records.</success> <switch>"
+    switch-now: "Switch to <to> now"
+    click-to-switch: "<muted>Click to switch storage and reload"
+    switched: "<prefix><success>Now using <hl><type></hl> storage."
+    failed: "<prefix><error>Migration failed: <reason>.</error> Nothing was changed, still using <hl><from></hl>."
+    unavailable: "<prefix><error>Mod checks are unavailable right now. Please tell an admin."
+    unknown-type: "<prefix><error><hl><type></hl> is not a storage type. Use yaml, sqlite or mysql."
+    confirm-console: "<prefix><warn>Repeat the command with <hl>confirm</hl> at the end to replace that data."
+
+  # Status command (shared)
+  status:
+    header: "<prefix><primary>Status"
+    line-ok: "<separator>  • </separator><name>: <hl><value></hl> <success>✔"
+    line-warn: "<separator>  • </separator><name>: <hl><value></hl> <warn>⚠</warn> <muted><reason>"
+    line-fail: "<separator>  • </separator><name>: <hl><value></hl> <error>✖</error> <muted><reason>"
+    summary: "<muted>OK: <ok> · Warnings: <warnings> · Failed: <failed> · <duration>"
+    check:
+      version: "Version"
+      storage: "Storage"
+      languages: "Language files"
+      config: "Config"
+      dependencies: "Dependencies"
+    no-problems: "No problems"
+    problems-one: "1 problem"
+    problems: "<count> problems"
+    and-more: "<first> (+<count> more)"
+    version-value: "<version> on <server>"
+    version-untested: "not tested on this server version, tested: <versions>"
+    storage-value: "<type> · schema <schema> · <time>"
+    storage-locked: "locked: <reason>. Fix it, then run /mods reload"
+    storage-unreachable: "no answer: <reason>"
+    storage-timeout: "no answer within <seconds> s"
+    storage-migrating: "a migration is running, changes are paused"
+    storage-slow: "slow, check the database connection"
+    storage-unknown: "Unknown"
+    config-invalid: "<setting> = <value>, using <default>"
+    config-unknown: "<setting> is not a setting"
+    config-unreadable: "<file> can't be read, using the defaults"
+    config-newer: "from a newer plugin version (config-version <version>)"
+    languages-file: "<file>: <details>"
+    languages-added: "<count> added"
+    languages-removed: "<count> removed"
+    languages-invalid: "<count> invalid"
+    languages-unreadable: "can't be read"
+    languages-skipped: "skipped"
+    languages-not-saved: "couldn't be saved"
+    dependencies-none: "None"
+    dependencies-missing: "<names> missing, needed for <type>"
+    dependencies-optional: "<names> missing, only needed to migrate to it"
+    see-log: "see the server log"
+
+  # Value formatting (shared)
+  format:
+    day: "<value>d"
+    hour: "<value>h"
+    minute: "<value>m"
+    second: "<value>s"
+    item-amount: "<amount>x <item>"
+    coordinates: "<x>, <y>, <z>"
+    world-overworld: "Overworld"
+    world-nether: "Nether"
+    world-end: "The End"
+    millisecond: "<value> ms"
