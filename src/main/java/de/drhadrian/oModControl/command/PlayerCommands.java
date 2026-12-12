@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.drhadrian.oModControl.check.CheckService;
 import de.drhadrian.oModControl.check.CheckSettings;
 import de.drhadrian.oModControl.check.Checker;
+import de.drhadrian.oModControl.check.Decision;
 import de.drhadrian.oModControl.check.ExemptService;
 import de.drhadrian.oModControl.check.ReportCodec;
 import de.drhadrian.oModControl.check.RuleSet;
@@ -20,16 +21,21 @@ import de.drhadrian.oModControl.storage.RuleRecord;
 import de.drhadrian.oModControl.storage.StorageException;
 import de.drhadrian.oModControl.storage.StorageManager;
 import de.drhadrian.oModControl.text.Msg;
+import de.drhadrian.oModControl.text.Palette;
 import de.drhadrian.oModControl.text.Texts;
 import de.drhadrian.oModControl.ui.Sounds;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -45,8 +51,8 @@ public final class PlayerCommands {
     public static final int MODERATOR_MAX_MINUTES = 60;
     /** The longest exemption at all (one year). */
     public static final int MAX_MINUTES = 525_600;
-    /** At most this many problems are listed by inspect. */
-    static final int MAX_PROBLEMS = 15;
+    /** Mods and packs per page of {@code /mods inspect}. */
+    static final int PAGE_SIZE = 15;
 
     private final CheckService checks;
     private final ExemptService exempts;
@@ -71,7 +77,10 @@ public final class PlayerCommands {
         return List.of(
             Commands.literal("inspect").requires(has(Permissions.INSPECT))
                 .then(Commands.argument("player", new PlayerArgument(this.checks))
-                    .executes(safe.apply(ctx -> this.inspect(ctx.getSource().getSender(), ctx.getArgument("player", KnownPlayer.class))))),
+                    .executes(safe.apply(ctx -> this.inspect(ctx.getSource().getSender(), ctx.getArgument("player", KnownPlayer.class), 1)))
+                    .then(Commands.argument("page", IntegerArgumentType.integer(1, 100_000))
+                        .executes(safe.apply(ctx -> this.inspect(ctx.getSource().getSender(), ctx.getArgument("player", KnownPlayer.class),
+                            IntegerArgumentType.getInteger(ctx, "page")))))),
             Commands.literal("exempt").requires(has(Permissions.EXEMPT))
                 .then(Commands.argument("player", new PlayerArgument(this.checks))
                     .then(Commands.argument("minutes", IntegerArgumentType.integer(1, MAX_MINUTES))
@@ -145,10 +154,11 @@ public final class PlayerCommands {
     // ================================================================== inspect
 
     /**
-     * {@code /mods inspect <player>}: the player's last check, and what their mods mean under the
-     * rules as they are now (so staff see at once whether a rule change already fixed it).
+     * {@code /mods inspect <player> [page]}: the player's last check, and every mod and pack they had,
+     * with what it means under the rules as they are now (so staff see at once whether a rule change
+     * already fixed it). Problems come first, then the rest by name, {@link #PAGE_SIZE} per page.
      */
-    int inspect(final CommandSender sender, final KnownPlayer target) {
+    int inspect(final CommandSender sender, final KnownPlayer target, final int page) {
         if (deny(sender, Permissions.INSPECT)) {
             return 0;
         }
@@ -167,64 +177,113 @@ public final class PlayerCommands {
                 sender.sendMessage(Msg.of("omodcontrol.inspect.never", Argument.string("player", target.name())));
                 return;
             }
-            this.show(sender, target, report.get());
+            this.show(sender, target, report.get(), page);
         }, this.mainThread);
         return Command.SINGLE_SUCCESS;
     }
 
-    private void show(final CommandSender sender, final KnownPlayer target, final ReportRecord report) {
+    /** One line of the list: the status key, the name to show and the entry (null for a missing required mod). */
+    private record Line(String status, String name, @Nullable Entry entry, boolean problem) {
+    }
+
+    private void show(final CommandSender sender, final KnownPlayer target, final ReportRecord report, final int page) {
         final Locale locale = Texts.localeOf(sender);
-        sender.sendMessage(Msg.of("omodcontrol.inspect.header", Argument.string("player", target.name()),
-            Argument.component("time", this.texts.dateTime(report.at(), locale))));
-        sender.sendMessage(Msg.of("omodcontrol.inspect.result", Argument.component("result", Msg.of("omodcontrol.inspect.result-" + resultKey(report)))));
-        sender.sendMessage(report.companion().isEmpty() ? Msg.of("omodcontrol.inspect.companion-none")
-            : Msg.of("omodcontrol.inspect.companion", Argument.string("version", report.companion())));
-        final ExemptionRecord exemption = this.checks.exemption(target.id());
-        if (exemption != null) {
-            sender.sendMessage(Msg.of("omodcontrol.inspect.exempt", Argument.component("until", this.texts.dateTime(exemption.until(), locale)),
-                Argument.string("by", exemption.byName()), Argument.string("reason", exemption.reason().isEmpty() ? "-" : exemption.reason())));
-        }
         final List<Entry> entries = ReportCodec.readEntries(report.entries());
-        if (entries.isEmpty()) {
+        final List<Line> lines = new ArrayList<>();
+        int hidden = 0;
+        if (!entries.isEmpty()) {
+            final Checker.Evaluation now = this.evaluate(entries);
+            final List<Line> fine = new ArrayList<>();
+            for (final Checker.Finding finding : now.findings()) {
+                final @Nullable String problem = statusKey(finding);
+                if (problem != null) {
+                    lines.add(new Line(problem, this.name(finding), finding.entry(), true));
+                } else if (finding.source() == Checker.Source.BUILT_IN || finding.source() == Checker.Source.NESTED) {
+                    hidden++; // part of the game, or covered by the mod whose jar it is in
+                } else {
+                    fine.add(new Line(this.fineKey(finding), this.name(finding), finding.entry(), false));
+                }
+            }
+            for (final String subject : now.missing()) {
+                final RuleRecord rule = this.checks.rules().get(subject);
+                lines.add(new Line("missing", rule == null ? subject : rule.name(), null, true));
+            }
+            fine.sort(Comparator.comparing((Line line) -> line.name().toLowerCase(Locale.ROOT)).thenComparing(Line::name));
+            lines.addAll(fine);
+        }
+        final int pages = Math.max(1, (lines.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        if (page > pages) {
+            sender.sendMessage(Msg.of("omodcontrol.inspect.no-page", Argument.component("page", this.texts.number(page, locale)),
+                Argument.component("pages", this.texts.number(pages, locale))));
             return;
         }
-        final Checker.Evaluation now = this.evaluate(entries);
-        final Map<String, String> names = this.checks.files().names();
-        int shown = 0;
-        int problems = 0;
-        int fine = 0;
-        for (final Checker.Finding finding : now.findings()) {
-            final @Nullable String status = statusKey(finding);
-            if (status == null) {
-                fine++;
+        sender.sendMessage(Msg.of(page == 1 ? "omodcontrol.inspect.header" : "omodcontrol.inspect.header-page",
+            Argument.string("player", target.name()),
+            Argument.component("time", this.texts.dateTime(report.at(), locale)),
+            Argument.component("page", this.texts.number(page, locale)),
+            Argument.component("pages", this.texts.number(pages, locale))));
+        if (page == 1) {
+            sender.sendMessage(Msg.of("omodcontrol.inspect.result", Argument.component("result", Msg.of("omodcontrol.inspect.result-" + resultKey(report)))));
+            sender.sendMessage(report.companion().isEmpty() ? Msg.of("omodcontrol.inspect.companion-none")
+                : Msg.of("omodcontrol.inspect.companion", Argument.string("version", report.companion())));
+            final ExemptionRecord exemption = this.checks.exemption(target.id());
+            if (exemption != null) {
+                sender.sendMessage(Msg.of("omodcontrol.inspect.exempt", Argument.component("until", this.texts.dateTime(exemption.until(), locale)),
+                    Argument.string("by", exemption.byName()), Argument.string("reason", exemption.reason().isEmpty() ? "-" : exemption.reason())));
+            }
+            if (!lines.isEmpty()) {
+                final long problems = lines.stream().filter(Line::problem).count();
+                sender.sendMessage(Msg.of(problems == 0 ? "omodcontrol.inspect.list-header" : "omodcontrol.inspect.list-header-problems",
+                    Argument.component("count", this.texts.number(lines.size(), locale)),
+                    Argument.component("problems", this.texts.number(problems, locale))));
+            }
+        }
+        final int from = (page - 1) * PAGE_SIZE;
+        for (final Line line : lines.subList(from, Math.min(from + PAGE_SIZE, lines.size()))) {
+            final Entry entry = line.entry();
+            if (entry == null) {
+                sender.sendMessage(Msg.of("omodcontrol.inspect.missing", Argument.string("name", line.name())));
                 continue;
             }
-            problems++;
-            if (shown >= MAX_PROBLEMS) {
-                continue;
-            }
-            shown++;
-            final Entry entry = finding.entry();
-            final FileRecord file = entry.sha512() == null ? null : this.checks.files().file(entry.sha512());
-            final String name = file != null && file.project() != null && names.containsKey(file.project()) ? names.get(file.project()) : entry.id();
-            sender.sendMessage(Msg.of("omodcontrol.inspect.line", Argument.component("status", Msg.of("omodcontrol.inspect.status-" + status)),
-                Argument.string("name", name), Argument.string("version", entry.version().isEmpty() ? "-" : entry.version()),
+            sender.sendMessage(Msg.of("omodcontrol.inspect.line", Argument.component("status", Msg.of("omodcontrol.inspect.status-" + line.status())),
+                Argument.string("name", line.name()), Argument.string("version", entry.version().isEmpty() ? "-" : entry.version()),
                 Argument.string("file", entry.fileName().isEmpty() ? "-" : entry.fileName())));
         }
-        for (final String subject : now.missing()) {
-            final RuleRecord rule = this.checks.rules().get(subject);
-            problems++;
-            if (shown < MAX_PROBLEMS) {
-                shown++;
-                sender.sendMessage(Msg.of("omodcontrol.inspect.missing", Argument.string("name", rule == null ? subject : rule.name())));
-            }
+        if (page == pages && hidden > 0) {
+            sender.sendMessage(Msg.of("omodcontrol.inspect.hidden", Argument.component("count", this.texts.number(hidden, locale))));
         }
-        if (problems > shown) {
-            sender.sendMessage(Msg.of("omodcontrol.inspect.more-problems", Argument.component("count", this.texts.number(problems - shown, locale))));
+        if (page < pages) {
+            final String next = "/" + ModsCommand.ROOT + " inspect " + target.name() + " " + (page + 1);
+            sender.sendMessage(Msg.of("omodcontrol.inspect.more", Argument.component("command", Component.text(next, Palette.PRIMARY)
+                .clickEvent(ClickEvent.runCommand(next)).hoverEvent(HoverEvent.showText(Msg.of("omodcontrol.common.click-to-run"))))));
         }
-        if (fine > 0) {
-            sender.sendMessage(Msg.of("omodcontrol.inspect.fine", Argument.component("count", this.texts.number(fine, locale))));
+    }
+
+    /** The project's name, else the rule's name, else the mod id or pack file name. */
+    private String name(final Checker.Finding finding) {
+        final Entry entry = finding.entry();
+        final Map<String, String> names = this.checks.files().names();
+        final FileRecord file = entry.sha512() == null ? null : this.checks.files().file(entry.sha512());
+        if (file != null && file.project() != null && names.containsKey(file.project())) {
+            return names.get(file.project());
         }
+        final RuleRecord rule = finding.subject() == null ? null : this.checks.rules().get(finding.subject());
+        return rule != null && !rule.name().isEmpty() ? rule.name() : entry.id();
+    }
+
+    /** The status of an entry that is fine: what its rule says (required, recommended, allowed). */
+    private String fineKey(final Checker.Finding finding) {
+        final RuleRecord rule = finding.subject() == null ? null : this.checks.rules().get(finding.subject());
+        final @Nullable Decision decision = rule == null ? null : Decision.parse(rule.decision());
+        if (decision == null) {
+            return "fine";
+        }
+        return switch (decision) {
+            case REQUIRED -> "required";
+            case RECOMMENDED -> "recommended";
+            case ALLOWED -> "allowed";
+            case BLOCKED -> "fine"; // can't be fine and blocked; shown neutrally should it ever happen
+        };
     }
 
     /** The stored entries under the current rules and knowledge. */

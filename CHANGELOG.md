@@ -24,3 +24,10 @@ Supported: Paper and Folia 26.3.
   `pin`, `unpin`, `rollback`, `versioncheck`, `setversion`, permission `omodcontrol.admin.pack`,
   `pack.*` settings, status line "Modpack". Uploads go to your Modrinth project; minimum versions
   are only set once the upload worked.
+
+### Fixed
+- `/mods inspect <player>` only listed problems and counted the rest ("50 more are fine"). It now
+  lists every mod and pack with its status under the current rules (to remove, to update,
+  undecided, required, recommended, allowed), problems first, then by name, 15 per page
+  (`/mods inspect <player> [page]`). Mods built into the game or inside another mod's jar are counted
+  on the last page.

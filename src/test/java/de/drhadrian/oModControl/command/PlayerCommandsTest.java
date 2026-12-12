@@ -113,15 +113,59 @@ class PlayerCommandsTest extends PluginTestBase {
         assertTrue(lines.get(0).startsWith("Mods » Refused · last check "), lines.toString());
         assertEquals("  • Result: had to change something", lines.get(1));
         assertEquals("  • Client mod: 0.1.0", lines.get(2));
-        assertEquals("  • remove homemade 1 · homemade.jar", lines.get(3), "unlisted mods are blocked by default");
-        assertEquals("  1 more are fine", lines.get(4), "the built-in mod");
+        assertEquals("  • Mods and packs: 1 (1 to look at, listed first)", lines.get(3));
+        assertEquals("  • remove homemade 1 · homemade.jar", lines.get(4), "unlisted mods are blocked by default");
+        assertEquals("  Not listed: 1 built into the game or inside other mods (covered by those mods)", lines.get(5),
+            "the built-in mod");
+        assertEquals(6, lines.size(), lines.toString());
 
         this.plugin.ruleService().set(de.drhadrian.oModControl.log.Actor.PLUGIN, "file:" + OTHER, "Homemade",
             de.drhadrian.oModControl.check.Decision.ALLOWED);
         this.run("mods inspect Refused");
         this.settle();
         final List<String> after = Sources.messages(this.moderator);
-        assertEquals("  2 more are fine", after.getLast(), "the rule change shows at once: " + after);
+        assertEquals("  • Mods and packs: 1 (nothing to look at)", after.get(3), "the rule change shows at once: " + after);
+        assertEquals("  • allowed Homemade 1 · homemade.jar", after.get(4), "listed with its rule's name and decision");
+    }
+
+    @Test
+    void inspectListsEveryModProblemsFirstThenByNameOnPages() throws Exception {
+        final UUID player = UUID.randomUUID();
+        final List<Entry> entries = new java.util.ArrayList<>();
+        entries.add(new Entry(Entry.Kind.MOD, "minecraft", "26.3", "", null, ""));
+        for (int i = 0; i < 20; i++) {
+            final String hash = String.format("%0128d", i + 1);
+            entries.add(new Entry(Entry.Kind.MOD, "mod" + (char) ('t' - i), "1." + i, "mod" + i + ".jar", hash, ""));
+            this.plugin.ruleService().set(de.drhadrian.oModControl.log.Actor.PLUGIN, "file:" + hash, "Mod " + (char) ('t' - i),
+                de.drhadrian.oModControl.check.Decision.ALLOWED);
+        }
+        entries.add(new Entry(Entry.Kind.MOD, "bundled", "2", "", null, "modt")); // inside mod0.jar
+        entries.add(new Entry(Entry.Kind.MOD, "homemade", "1", "homemade.jar", OTHER, ""));
+        entries.add(new Entry(Entry.Kind.RESOURCE_PACK, "faithful.zip", "", "faithful.zip", "f".repeat(128), ""));
+        this.plugin.checks().check(player, "Big", "0.1.0", entries).join();
+        this.settle();
+
+        this.run("mods inspect Big");
+        this.settle();
+        final List<String> first = Sources.messages(this.moderator);
+        assertEquals("  • Mods and packs: 22 (2 to look at, listed first)", first.get(3), first.toString());
+        assertTrue(first.get(4).startsWith("  • remove homemade "), first.toString());
+        assertTrue(first.get(5).contains("faithful.zip"), "the unlisted pack is the second problem: " + first);
+        assertEquals("  • allowed Mod a 1.19 · mod19.jar", first.get(6), "then the rest by name");
+        assertEquals(3 + 1 + PlayerCommands.PAGE_SIZE + 1, first.size(), "15 per page, then the link: " + first);
+        assertEquals("  More: /mods inspect Big 2", first.getLast());
+
+        this.run("mods inspect Big 2");
+        this.settle();
+        final List<String> second = Sources.messages(this.moderator);
+        assertTrue(second.get(0).startsWith("Mods » Big · last check ") && second.get(0).endsWith(" · page 2 of 2"), second.toString());
+        assertEquals("  • allowed Mod t 1.0 · mod0.jar", second.get(7), "the last mod by name: " + second);
+        assertEquals("  Not listed: 2 built into the game or inside other mods (covered by those mods)", second.getLast());
+        assertEquals(1 + 7 + 1, second.size(), "22 lines = 15 + 7: " + second);
+
+        this.run("mods inspect Big 3");
+        this.settle();
+        assertEquals(List.of("Mods » There is no page 3, only 2."), Sources.messages(this.moderator));
     }
 
     @Test

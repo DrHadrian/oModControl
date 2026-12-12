@@ -110,8 +110,10 @@ checked and recorded, but they aren't refused until the exemption ends.
 3. Mods you already know about can be decided directly: `/mods add sodium required` (by the Modrinth
    URL name or id). For files that aren't on Modrinth, or a single exact file, use `/mods rule`.
 4. Turn `check.report-only` off once the queue is sorted.
-5. Support case: `/mods inspect <player>` shows the player's last check and what their mods mean under
-   the rules as they are now. If needed, `/mods exempt <player> 30 <reason>` lets them in for 30
+5. Support case: `/mods inspect <player>` shows the player's last check and every mod and pack they
+   had, with what each means under the rules as they are now (to remove, to update, undecided, or
+   required/recommended/allowed); the ones to look at come first. Mods built into the game or inside
+   another mod's jar are only counted, since the jar they are in decides. If needed, `/mods exempt <player> 30 <reason>` lets them in for 30
    minutes while it is sorted out.
 
 Every change is logged with who made it ([Logging](#logging)) and shown with `/mods history`.
@@ -179,7 +181,7 @@ looked up.
 | `/mods remove <project\|file\|mod> <id> [confirm]` | Removes a rule (asks for confirmation) | `omodcontrol.admin.rules` |
 | `/mods minversion <project-id> <version\|none> [grace-days]` | Oldest allowed version of a project (Modrinth version id or number, for `check.game-version`); older ones are let in with a reminder for up to 365 grace days. `none` removes it | `omodcontrol.admin.rules` |
 | `/mods rules [page]` | Lists every rule, required ones first | `omodcontrol.admin.inspect` |
-| `/mods inspect <player>` | A player's last check, under the current rules | `omodcontrol.admin.inspect` |
+| `/mods inspect <player> [page]` | A player's last check and every mod and pack they had, under the current rules: problems first, then the rest by name, 15 per page | `omodcontrol.admin.inspect` |
 | `/mods exempt <player> <minutes> [reason]` | Lets a player join without being refused (up to 60 minutes; longer needs `omodcontrol.admin.exempt-long`) | `omodcontrol.admin.exempt` |
 | `/mods unexempt <player>` | Ends an exemption | `omodcontrol.admin.exempt` |
 | `/mods pack` | What is in the modpack: version, files, Minecraft and Fabric Loader version, upload setup | `omodcontrol.admin.pack` |
