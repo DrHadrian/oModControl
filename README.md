@@ -372,7 +372,8 @@ No releases with breaking changes yet.
 **Build and test:** `./gradlew build` runs every test. The MySQL/MariaDB storage tests run when
 `OMODCONTROL_TEST_MARIADB` and `OMODCONTROL_TEST_MYSQL` are set to `host:port` of a server with user
 `root`, password `test` and a database `omodcontrol_test` (CI provides both); without them they are
-skipped. `./gradlew runServer` starts a Paper 26.3 test server with the plugin.
+skipped. `./gradlew runServer` starts a Paper 26.3 test server with the plugin, `./gradlew runFolia`
+the same on Folia 26.3. CI also boots a **real Paper server** and a **real Folia server** with the plugin and runs `/mods` commands from the console (help, version, status (no failed check), reload, a storage migration, the rules, queue and history lists; `.github/scripts/smoke.sh`). A failed check or a stack trace through the plugin fails the run; the Folia run is skipped with a warning while no Folia build for 26.3 is published. Both server logs go to the `ci-results` branch too.
 
 **Storage layout:** every kind of data is a `RecordType` (`storage/RecordType.java`) with its fields
 and key. Each backend stores each type the same way:
