@@ -29,8 +29,11 @@ public final class Sounds {
     /** The whole server reached a community goal: a soft, swelling beacon sound for everyone online. */
     public static final Sound COMMUNITY_GOAL = sound("block.beacon.activate", 0.25f, 1.2f);
 
+    /** A very quiet tick when the selection moves onto another option (radial menus); never for anything else. */
+    public static final Sound HOVER = sound("ui.button.click", 0.12f, 1.9f);
+
     /** Every sound above. */
-    public static final List<Sound> ALL = List.of(SUCCESS, ERROR, WARN, CLICK, OPEN, RECEIVE, MILESTONE, COMMUNITY_GOAL);
+    public static final List<Sound> ALL = List.of(SUCCESS, ERROR, WARN, CLICK, OPEN, RECEIVE, MILESTONE, COMMUNITY_GOAL, HOVER);
 
     private Sounds() {
     }

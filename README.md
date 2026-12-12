@@ -375,6 +375,10 @@ No releases with breaking changes yet.
 skipped. `./gradlew runServer` starts a Paper 26.3 test server with the plugin, `./gradlew runFolia`
 the same on Folia 26.3. CI also boots a **real Paper server** and a **real Folia server** with the plugin and runs `/mods` commands from the console (help, version, status (no failed check), reload, a storage migration, the rules, queue and history lists; `.github/scripts/smoke.sh`). A failed check or a stack trace through the plugin fails the run; the Folia run is skipped with a warning while no Folia build for 26.3 is published. Both server logs go to the `ci-results` branch too.
 
+**Shared classes:** `Palette`, `Msg`, `Lang`, `Format`, `Sounds`, `Threads`, `OpenDialogs`, the storage
+infrastructure (with `SqlDialect`) and the `.health` framework (with `Diagnostics`) are shared with the other
+o-plugins and must stay identical; oStats has the reference copies. `Sounds` also has `HOVER` (`ui.button.click`, 0.12, 1.9: a very quiet tick when a radial menu's selection moves; never for anything else), taken over unchanged from oRadial/oGraves.
+
 **Storage layout:** every kind of data is a `RecordType` (`storage/RecordType.java`) with its fields
 and key. Each backend stores each type the same way:
 
