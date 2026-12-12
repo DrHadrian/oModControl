@@ -1,0 +1,612 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: build
+> Task :processResources
+> Task :processTestResources NO-SOURCE
+> Task :compileJava
+> Task :classes
+> Task :jar
+> Task :assemble
+> Task :compileTestJava
+> Task :testClasses
+
+> Task :test
+
+FoliaReadinessTest > theSourcesAreThere() PASSED
+
+FoliaReadinessTest > playerActionsRunOnThePlayersThread() PASSED
+
+FoliaReadinessTest > theClassicSchedulerIsNeverUsed() PASSED
+
+FoliaReadinessTest > teleportsAreAsync() PASSED
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/home/runner/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy/1.18.11/8fcc3779ff85fae5164cd1b977798ca1af388e06/byte-buddy-1.18.11.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+
+> Task :test
+
+ThreadsTest > anEntityTaskRunsAtOnceOnTheThreadThatOwnsTheEntity() PASSED
+
+ThreadsTest > aBlockTaskRunsAtOnceOnTheThreadThatOwnsTheBlock() PASSED
+
+ThreadsTest > aBlockTaskFromAnotherThreadWaitsForThatRegionsTick() PASSED
+
+CheckerTest > tooOldVersionsMustBeUpdated() PASSED
+
+CheckerTest > recommendedModsAreOnlySuggested() PASSED
+
+CheckerTest > newEnoughVersionsAreFine() PASSED
+
+CheckerTest > unlistedModsFollowTheSetting() PASSED
+
+CheckerTest > aFileRuleWinsOverTheProjectRule() PASSED
+
+CheckerTest > modRulesCoverFilesThatArentOnModrinth() PASSED
+
+CheckerTest > builtInMods() PASSED
+
+CheckerTest > theClientModItselfIsAlwaysAllowed() PASSED
+
+CheckerTest > aCustomBuildWithAnotherVersionIsOnlyUnlisted() PASSED
+
+CheckerTest > projectRulesDecide() PASSED
+
+CheckerTest > requiredActionsComeBeforeOptionalOnes() PASSED
+
+CheckerTest > filesThatCouldntBeLookedUpAreLetIn() PASSED
+
+CheckerTest > requiredModsWithoutDownloadInfoStillShowUp() PASSED
+
+CheckerTest > nestedModsAreCoveredByTheirJarUnlessBlocked() PASSED
+
+CheckerTest > aModifiedCopyOfAModrinthFileIsRefused() PASSED
+
+CheckerTest > unknownStoredDecisionsCountAsBlocked() PASSED
+
+CheckerTest > duringTheGracePeriodUpdatesAreOptional() PASSED
+
+CheckerTest > aModWithoutFileThatIsntBuiltInIsUnlisted() PASSED
+
+CheckerTest > unlistedPacksHaveTheirOwnSetting() PASSED
+
+CheckerTest > nothingReportedAndNoRulesIsFine() PASSED
+
+CheckerTest > missingRequiredModsAreInstalled() PASSED
+
+FileLookupTest > whenModrinthIsDownNothingIsRememberedAndTheFailureIsReported() PASSED
+
+FileLookupTest > filesNotOnModrinthAreAskedAgainWhenStale() PASSED
+
+FileLookupTest > storedKnowledgeIsLoaded() PASSED
+
+FileLookupTest > unknownFilesAreAskedOnceAndRemembered() PASSED
+
+FileLookupTest > entriesWithoutFilesAreNotAsked() PASSED
+
+InstallsTest > theNewestReleaseWinsThenBetaThenAlpha() PASSED
+
+InstallsTest > onlyRequiredRecommendedAndMinimumVersionProjectsNeedDownloads() PASSED
+
+InstallsTest > projectsWithoutAFittingVersionAreReported() PASSED
+
+InstallsTest > packsAreNotFilteredByLoaderAndFailuresKeepTheOldDownload() PASSED
+
+InstallsTest > theModpacksVersionIsOfferedWithoutAskingModrinth() PASSED
+
+LoginGateTest > aBrokenReportIsRefused() PASSED
+
+LoginGateTest > whenModrinthIsDownUnknownFilesAreLetIn() PASSED
+
+LoginGateTest > exemptPlayersAreLetInButStillChecked() PASSED
+
+LoginGateTest > reportOnlyLetsEveryoneInButStillRecords() PASSED
+
+LoginGateTest > unlistedModsAreBlockedByDefaultAndSaidWhatToRemove() PASSED
+
+LoginGateTest > aClientThatStopsHalfwayIsRefused() PASSED
+
+LoginGateTest > whatPlayersAreSeenWithIsSavedForTheQueue() PASSED
+
+LoginGateTest > requiredModsAreListed() PASSED
+
+LoginGateTest > aPlayerWithoutTheClientModIsRefused() PASSED
+
+LoginGateTest > withoutStorageNobodyIsChecked() PASSED
+
+LoginGateTest > theReasonIsInTheClientsLanguage() PASSED
+
+LoginGateTest > aPlayerWithAllowedModsIsLetIn() PASSED
+
+QueueTest > unresolvedFilesAndModifiedCopiesAreLeftOut() PASSED
+
+QueueTest > modrinthFilesCountAsTheirProjectAcrossVersions() PASSED
+
+QueueTest > packsAreQueuedByFileAndMostUsedComesFirst() PASSED
+
+QueueTest > decidedThingsAreLeftOut() PASSED
+
+ReportCodecTest > damagedLinesAreSkipped() PASSED
+
+ReportCodecTest > actionsRoundTripWithoutTheirDownloadDetails() PASSED
+
+ReportCodecTest > entriesRoundTrip() PASSED
+
+SessionTest > tooManyEntriesOverAllPartsFail() PASSED
+
+SessionTest > afterTheEndEverythingIsIgnored() PASSED
+
+SessionTest > serverMessagesFromTheClientAndGarbageFail() PASSED
+
+SessionTest > aReportBeforeTheHelloFails() PASSED
+
+SessionTest > eachChallengeIsNew() PASSED
+
+SessionTest > aReportWithTheWrongCodeFails() PASSED
+
+SessionTest > duplicatePartsAndMixedReportsFail() PASSED
+
+SessionTest > helloChallengeAndAReportInParts() PASSED
+
+SessionTest > aSecondHelloFails() PASSED
+
+CommandTreeTest > rootIsHiddenWithoutAnyPermission() PASSED
+
+CommandTreeTest > helpListsOnlyAllowedCommands() PASSED
+
+CommandTreeTest > infoAndVersionReadThePluginMetadata() PASSED
+
+CommandTreeTest > reloadNeedsItsPermission() PASSED
+
+CommandTreeTest > rootWithoutHelpPermissionSaysNoPermission() PASSED
+
+CommandTreeTest > consoleMayUseEverything() PASSED
+
+CommandTreeTest > playersOnlySeeTheSubcommandsTheyMayUse() PASSED
+
+DescriptorTest > noCommandsSectionInPluginYml() PASSED
+
+DescriptorTest > wildcardsHoldExactlyTheirNodes() PASSED
+
+DescriptorTest > noPluginDependencies() PASSED
+
+DescriptorTest > everyConstantIsDeclaredAndEveryDeclaredNodeIsAConstantOrWildcard() PASSED
+
+DescriptorTest > everythingDefaultsToFalseAndHasADescription() PASSED
+
+DescriptorTest > declaresFoliaSupport() PASSED
+
+DescriptorTest > allListsEveryConcreteNodeAndFollowsTheScheme() PASSED
+
+DescriptorTest > flagsAreInNoWildcard() PASSED
+
+PlayerCommandsTest > moderatorsExemptForUpToAnHour() PASSED
+
+PlayerCommandsTest > inspectShowsTheLastCheckUnderTheCurrentRules() PASSED
+
+PlayerCommandsTest > exemptPlayersAreShownInInspect() PASSED
+
+PlayerCommandsTest > unexemptEndsIt() PASSED
+
+PlayerCommandsTest > exemptionsSurviveARestart() PASSED
+
+PlayerCommandsTest > longerExemptionsNeedTheirOwnPermission() PASSED
+
+PlayerCommandsTest > inspectingSomeoneNeverChecked() PASSED
+
+PlayerCommandsTest > unknownPlayersAreRefusedByTheArgument() PASSED
+
+PlayerCommandsTest > inspectListsEveryModProblemsFirstThenByNameOnPages() PASSED
+
+QueueCommandsTest > staffAreToldWhenTheyJoin() PASSED
+
+QueueCommandsTest > theQueueListsWhatNobodyDecidedOnMostUsedFirst() PASSED
+
+QueueCommandsTest > theConsoleGetsTheQueueInChat() PASSED
+
+QueueCommandsTest > decidingNeedsThePermissionAtTheClick() PASSED
+
+QueueCommandsTest > decidingFromTheQueueSavesTheRuleAndLeavesTheQueue() PASSED
+
+RuleCommandsTest > addLooksTheProjectUpAndSavesTheRule() PASSED
+
+RuleCommandsTest > rulesSurviveARestart() PASSED
+
+RuleCommandsTest > historyShowsTheChangesNewestFirst() PASSED
+
+RuleCommandsTest > moderatorsCanListButNotChange() PASSED
+
+RuleCommandsTest > changingADecisionKeepsTheMinimumVersion() PASSED
+
+RuleCommandsTest > noChangesDuringAMigration() PASSED
+
+RuleCommandsTest > minimumVersionsNeedAnAllowedRuleAndAKnownVersion() PASSED
+
+RuleCommandsTest > modrinthBeingDownIsReported() PASSED
+
+RuleCommandsTest > removingAsksForConfirmationOnTheConsole() PASSED
+
+RuleCommandsTest > anUnknownProjectIsReported() PASSED
+
+RuleCommandsTest > rulesForModIdsAndFiles() PASSED
+
+SafeCommandTest > syntaxErrorsAreNotSwallowed() PASSED
+
+SafeCommandTest > normalResultsPassThrough() PASSED
+
+SafeCommandTest > runtimeExceptionsAreHandledAndReturnZero() PASSED
+
+ConfigDefaultsTest > bundledConfigLoadsWithoutWarnings() PASSED
+
+ConfigDefaultsTest > bundledConfigIsAtTheCurrentVersion() PASSED
+
+ConfigDefaultsTest > invalidValuesFallBackToTheDefaultWithAWarning() PASSED
+
+ConfigDefaultsTest > thePluginStartsWithoutConfigProblems() PASSED
+
+ConfigDefaultsTest > defaultsAreTheDocumentedOnes() PASSED
+
+ConfigDefaultsTest > freshCopyNeedsNoUpdate(Path) PASSED
+
+ConfigFileTest > newerFileIsReadButReported() PASSED
+
+ConfigFileTest > missingFileIsCreatedFromTheBundledOne() PASSED
+
+ConfigFileTest > unreadableFileIsNeverOverwritten() PASSED
+
+ConfigFileTest > setKeepsComments() PASSED
+
+ConfigFileTest > missingSettingsAreAddedWithTheirCommentAndValuesStay() PASSED
+
+ConfigFileTest > unknownSettingsAreReportedButKept() PASSED
+
+ConfigFileTest > fileWithoutVersionIsBackedUpAndStamped() PASSED
+
+ConfigFileTest > invalidVersionIsReportedAndNotMigrated() PASSED
+
+ConfigFileTest > driverOptionsAreNotSettings() PASSED
+
+HealthCheckRunnerTest > fastRunSkipsSlowChecksAndKeepsTheOrder() PASSED
+
+HealthCheckRunnerTest > blockingChecksRunOnTheAsyncExecutor() PASSED
+
+HealthCheckRunnerTest > exceptionsAndMissingResultsCountAsFailures() PASSED
+
+HealthCheckRunnerTest > consoleSummary() PASSED
+
+HealthCheckRunnerTest > resultFactories() PASSED
+
+ActionLogTest > aNewFileAfterMidnight() PASSED
+
+ActionLogTest > keepDaysDeletesExactlyTheOldFilesAndEntries() PASSED
+
+ActionLogTest > zeroKeepsEverything() PASSED
+
+ActionLogTest > anActionGoesToTodaysFileAndTheHistory() PASSED
+
+ActionLogTest > eachSwitchStopsOnlyItsOwnLog() PASSED
+
+ActionLogTest > aWriteFailureIsAWarningOnly() PASSED
+
+ActionLogTest > whileTheStorageIsLockedOnlyTheFileIsWritten() PASSED
+
+LogLineTest > namesFollowTheScheme() PASSED
+
+LogLineTest > valuesAreQuotedAndEscapedWhenNeeded() PASSED
+
+LogLineTest > aPlayerActionWithATarget() PASSED
+
+LogLineTest > playerTextIsCut() PASSED
+
+LogLineTest > thePluginHasNoUuidAndEmptyDetailsAreLeftOut() PASSED
+
+ModrinthClientTest > manyHashesAreSplitIntoBatches() PASSED
+
+ModrinthClientTest > theUserAgentNamesThePluginAndContact() PASSED
+
+ModrinthClientTest > nothingToAskSendsNothing() PASSED
+
+ModrinthClientTest > unusableAnswersFailWithAReason() PASSED
+
+ModrinthClientTest > versionsFromHashesSendsTheDocumentedRequestAndReadsTheAnswer() PASSED
+
+ModrinthClientTest > projectVersionsAreFilteredAndNewestFirst() PASSED
+
+ModrinthClientTest > projectsAreAskedWithAJsonList() PASSED
+
+ModrinthClientTest > missingFieldsGetEmptyDefaults() PASSED
+
+MrpackTest > aLoaderVersionIsNeeded() PASSED
+
+MrpackTest > readingRefusesWhatIsntAModrinthPack() PASSED
+
+MrpackTest > aWrittenPackReadsBackTheSame() PASSED
+
+MrpackTest > readingSkipsUnsafeEntriesAndListsOverrides() PASSED
+
+MrpackTest > downloadsMustBeOnAHostModrinthAccepts() PASSED
+
+MrpackTest > theIndexHasEveryFieldTheFormatAsksFor() PASSED
+
+MrpackTest > theSameContentsGiveTheSameBytes() PASSED
+
+MrpackTest > unsafePathsAreRecognised() PASSED
+
+MrpackTest > fileNamesAreSafe() PASSED
+
+PackImportTest > importsExactVersionsAndRules() PASSED
+
+PackImportTest > importingAgainChangesNothing() PASSED
+
+PackImportTest > aFileThatIsntAPackIsRefused() PASSED
+
+PackImportTest > namesOutsideThePatternAreNotOffered() PASSED
+
+PackServiceTest > pinningChangesNoVersion() PASSED
+
+PackServiceTest > snapshotsSurviveBeingStored() PASSED
+
+PackServiceTest > changingRequiredToRecommendedFollowsWithoutANewDownload() PASSED
+
+PackServiceTest > requiredAndRecommendedProjectsAreAddedAtTheirNewestVersion() PASSED
+
+PackServiceTest > versionsCountUp() PASSED
+
+PackServiceTest > theBuiltFileIsAModrinthPack() PASSED
+
+PackServiceTest > removingTheRuleRemovesTheFileAndRollbackBringsItBack() PASSED
+
+PackServiceTest > buildingNeedsTheLoaderVersion() PASSED
+
+PackServiceTest > theClientModIsAddedAsRequired() PASSED
+
+PackUpdatesTest > rollbackClearsMinimumsNewerThanThePack() PASSED
+
+PackUpdatesTest > anUpToDateFileIsntOutdated() PASSED
+
+PackUpdatesTest > aFailedUploadSetsNoMinimum() PASSED
+
+PackUpdatesTest > theChangelogListsTheChanges() PASSED
+
+PackUpdatesTest > updatingTheSameFoundTwiceChangesNothing() PASSED
+
+PackUpdatesTest > updatingRightAwaySetsTheMinimumAtOnceWithoutUploads() PASSED
+
+PackUpdatesTest > optionalUpdatesSetNoMinimum() PASSED
+
+PackUpdatesTest > withUploadsTheMinimumWaitsForTheUpload() PASSED
+
+PackUpdatesTest > movingToAnotherMinecraftVersion() PASSED
+
+ProtocolTest > unknownTypesAndKindsAreRejected() PASSED
+
+ProtocolTest > reportRoundTripWithEveryKindOfEntry() PASSED
+
+ProtocolTest > challengeRoundTrip() PASSED
+
+ProtocolTest > truncatedMessagesAreRejected() PASSED
+
+ProtocolTest > packsNeedAHashAndEntriesAnId() PASSED
+
+ProtocolTest > verdictRoundTrip() PASSED
+
+ProtocolTest > leftoverBytesAreRejected() PASSED
+
+ProtocolTest > aFullPartFitsIntoOneClientMessage() PASSED
+
+ProtocolTest > otherVersionsAreRejected() PASSED
+
+ProtocolTest > helloRoundTrip() PASSED
+
+ProtocolTest > invalidHashesCantBeBuilt() PASSED
+
+ProtocolTest > textsOverTheirLimitOrWithControlCharactersAreRejected() PASSED
+
+ProtocolTest > oversizedMessagesAndCountsAreRejected() PASSED
+
+StorageContractTest > aMissingStorageReadsAsEmptyWhenOpenedReadOnly(Variant) > [1] YAML PASSED
+
+StorageContractTest > aMissingStorageReadsAsEmptyWhenOpenedReadOnly(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > aMissingStorageReadsAsEmptyWhenOpenedReadOnly(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > aMissingStorageReadsAsEmptyWhenOpenedReadOnly(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > keysAreCaseSensitive(Variant) > [1] YAML PASSED
+
+StorageContractTest > keysAreCaseSensitive(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > keysAreCaseSensitive(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > keysAreCaseSensitive(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > booleansAndNumbersAreFoundByValue(Variant) > [1] YAML PASSED
+
+StorageContractTest > booleansAndNumbersAreFoundByValue(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > booleansAndNumbersAreFoundByValue(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > booleansAndNumbersAreFoundByValue(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > putReplacesTheRecordWithTheSameKey(Variant) > [1] YAML PASSED
+
+StorageContractTest > putReplacesTheRecordWithTheSameKey(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > putReplacesTheRecordWithTheSameKey(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > putReplacesTheRecordWithTheSameKey(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > newestFirstAndOldOnesRemoved(Variant) > [1] YAML PASSED
+
+StorageContractTest > newestFirstAndOldOnesRemoved(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > newestFirstAndOldOnesRemoved(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > newestFirstAndOldOnesRemoved(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > pingAndFlushAnswer(Variant) > [1] YAML PASSED
+
+StorageContractTest > pingAndFlushAnswer(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > pingAndFlushAnswer(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > pingAndFlushAnswer(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > everyTypeKeepsEveryFieldIncludingEmptyOnes(Variant) > [1] YAML PASSED
+
+StorageContractTest > everyTypeKeepsEveryFieldIncludingEmptyOnes(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > everyTypeKeepsEveryFieldIncludingEmptyOnes(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > everyTypeKeepsEveryFieldIncludingEmptyOnes(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > savedRecordsComeBackUnchanged(Variant) > [1] YAML PASSED
+
+StorageContractTest > savedRecordsComeBackUnchanged(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > savedRecordsComeBackUnchanged(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > savedRecordsComeBackUnchanged(Variant) > [4] MYSQL PASSED
+
+StorageContractTest > findWhereAndRemove(Variant) > [1] YAML PASSED
+
+StorageContractTest > findWhereAndRemove(Variant) > [2] SQLITE PASSED
+
+StorageContractTest > findWhereAndRemove(Variant) > [3] MARIADB PASSED
+
+StorageContractTest > findWhereAndRemove(Variant) > [4] MYSQL PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > YAML -> SQLITE (SQLITE) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > YAML -> MYSQL (MARIADB) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > YAML -> MYSQL (MYSQL) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > SQLITE -> YAML (SQLITE) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > SQLITE -> MYSQL (MARIADB) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > SQLITE -> MYSQL (MYSQL) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > MYSQL -> YAML (MARIADB) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > MYSQL -> YAML (MYSQL) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > MYSQL -> SQLITE (MARIADB) PASSED
+
+StorageMigratorTest > replacesExistingTargetData(StorageType, StorageType, Variant) > MYSQL -> SQLITE (MYSQL) PASSED
+
+StorageMigratorTest > cancellingRollsTheTargetBack() PASSED
+
+StorageMigratorTest > emptySourceEmptiesNothingAndNeedsNoBackup() PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > YAML -> SQLITE (SQLITE) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > YAML -> MYSQL (MARIADB) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > YAML -> MYSQL (MYSQL) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > SQLITE -> YAML (SQLITE) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > SQLITE -> MYSQL (MARIADB) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > SQLITE -> MYSQL (MYSQL) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > MYSQL -> YAML (MARIADB) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > MYSQL -> YAML (MYSQL) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > MYSQL -> SQLITE (MARIADB) PASSED
+
+StorageMigratorTest > copiesEverythingAndLeavesTheSourceAlone(StorageType, StorageType, Variant) > MYSQL -> SQLITE (MYSQL) PASSED
+
+StorageMigratorTest > cancellingAYamlTargetRestoresItsFiles() PASSED
+
+StorageMigratorTest > largeDataIsCopiedInBatches() PASSED
+
+FormatTest > coordinatesAreNotGrouped() PASSED
+
+FormatTest > itemAmounts() PASSED
+
+FormatTest > mainWorldsGetTranslatedNames() PASSED
+
+FormatTest > percent() PASSED
+
+FormatTest > dates() PASSED
+
+FormatTest > integers() PASSED
+
+FormatTest > decimalsHaveAtMostTwoDigits() PASSED
+
+FormatTest > durationsShowTheTwoLargestNonZeroUnits() PASSED
+
+LangFilesTest > everyKeyUsedInCodeExists() PASSED
+
+LangFilesTest > germanUsesTheSameArgumentsAsEnglish() PASSED
+
+LangFilesTest > allLanguagesHaveTheSameKeysAsEnglish() PASSED
+
+LangFilesTest > everyValueIsValidMiniMessageText() PASSED
+
+LangFilesTest > onlyPaletteColoursAndAllowedSymbols() PASSED
+
+LangTest > argumentsAreInserted() PASSED
+
+LangTest > messagesRenderInTheClientLanguageWithThePrefix() PASSED
+
+LangTest > extraLanguageFilesAreLoadedAndCompleted() PASSED
+
+LangTest > unknownTagsFallBackToTheBundledValue() PASSED
+
+LangTest > missingKeysAreAddedToTheAdminFileKeepingEditedValues() PASSED
+
+LangTest > reloadReplacesTheStoreAndDisableRemovesIt() PASSED
+
+LangTest > unreadableFileIsReportedAndNeverOverwritten() PASSED
+
+LangTest > valuesThatAreNotTextFallBack() PASSED
+
+LangTest > bundledFilesLoadWithoutProblems() PASSED
+
+LangTest > prefixUsesThePaletteAndTheConfiguredName() PASSED
+
+DialogLifecycleTest > errorsInButtonsAreReportedNotThrown() PASSED
+
+DialogLifecycleTest > answeredDialogsAreNotClosedAgain() PASSED
+
+DialogLifecycleTest > closingTwiceSendsOnlyOneClose() PASSED
+
+DialogLifecycleTest > closedOnReload() PASSED
+
+DialogLifecycleTest > closedOnWorldChange() PASSED
+
+DialogLifecycleTest > closedOnDeath() PASSED
+
+DialogLifecycleTest > closedWhenThePluginStops() PASSED
+
+DialogLifecycleTest > forgottenOnQuitWithoutSendingAnything() PASSED
+
+DialogLifecycleTest > dialogsOlderThanTheirLifetimeAreAssumedClosed() PASSED
+
+SoundsTest > everyConstantIsListedAndValid() PASSED
+
+> Task :check
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797081949989.json
+
+BUILD SUCCESSFUL in 1m 30s
+5 actionable tasks: 5 executed
+Configuration cache entry stored.

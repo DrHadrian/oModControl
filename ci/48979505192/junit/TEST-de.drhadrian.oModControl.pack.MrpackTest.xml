@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.pack.MrpackTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-12T13:26:55.888Z" hostname="runnervm5g69j" time="0.023">
+  <properties/>
+  <testcase name="aLoaderVersionIsNeeded()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.002"/>
+  <testcase name="readingRefusesWhatIsntAModrinthPack()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.005"/>
+  <testcase name="aWrittenPackReadsBackTheSame()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.004"/>
+  <testcase name="readingSkipsUnsafeEntriesAndListsOverrides()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.001"/>
+  <testcase name="downloadsMustBeOnAHostModrinthAccepts()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.001"/>
+  <testcase name="theIndexHasEveryFieldTheFormatAsksFor()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.001"/>
+  <testcase name="theSameContentsGiveTheSameBytes()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.002"/>
+  <testcase name="unsafePathsAreRecognised()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.002"/>
+  <testcase name="fileNamesAreSafe()" classname="de.drhadrian.oModControl.pack.MrpackTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
