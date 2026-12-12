@@ -144,7 +144,7 @@ public final class ModsCommand {
         new HelpEntry("remove <project|file|mod> <id>", "remove", Permissions.RULES),
         new HelpEntry("minversion <project> <version|none> [grace-days]", "minversion", Permissions.RULES),
         new HelpEntry("rules [page]", "rules", Permissions.INSPECT),
-        new HelpEntry("inspect <player>", "inspect", Permissions.INSPECT),
+        new HelpEntry("inspect <player> [page]", "inspect", Permissions.INSPECT),
         new HelpEntry("exempt <player> <minutes> [reason]", "exempt", Permissions.EXEMPT),
         new HelpEntry("unexempt <player>", "unexempt", Permissions.EXEMPT),
         new HelpEntry("pack", "pack", Permissions.PACK),

@@ -149,6 +149,9 @@ omodcontrol:
   inspect:
     never: "<prefix><muted><hl><player></hl> wurde noch nicht geprüft."
     header: "<prefix><primary><player></primary> <muted>· letzte Prüfung <time>"
+    header-page: "<prefix><primary><player></primary> <muted>· letzte Prüfung <time> · Seite <page> von <pages>"
+    list-header: "<separator>  • </separator>Mods und Pakete: <hl><count></hl> <muted>(nichts zum Ansehen)"
+    list-header-problems: "<separator>  • </separator>Mods und Pakete: <hl><count></hl> <muted>(<warn><problems></warn> zum Ansehen, zuerst aufgeführt)"
     result: "<separator>  • </separator>Ergebnis: <result>"
     result-ok: "<success>zugelassen"
     result-fix: "<warn>musste etwas ändern"
@@ -168,9 +171,14 @@ omodcontrol:
     status-modified: "<error>verändert"
     status-undecided: "<warn>nicht entschieden"
     status-unresolved: "<muted>noch nicht nachgeschlagen"
+    status-required: "<success>Pflicht"
+    status-recommended: "<success>empfohlen"
+    status-allowed: "<success>erlaubt"
+    status-fine: "<success>in Ordnung"
     missing: "<separator>  • </separator><error>fehlt</error> <hl><name></hl>"
-    more-problems: "<muted>  und <count> weitere zum Ansehen"
-    fine: "<muted>  <count> weitere sind in Ordnung"
+    hidden: "<muted>  Nicht aufgeführt: <count> im Spiel enthalten oder in anderen Mods (von diesen Mods abgedeckt)"
+    more: "<muted>  Weiter: <command>"
+    no-page: "<prefix><muted>Es gibt keine Seite <page>, nur <pages>."
 
   # /mods pack
   pack:
