@@ -24,6 +24,8 @@ Supported: Paper and Folia 26.3.
   `pin`, `unpin`, `rollback`, `versioncheck`, `setversion`, permission `omodcontrol.admin.pack`,
   `pack.*` settings, status line "Modpack". Uploads go to your Modrinth project; minimum versions
   are only set once the upload worked.
+- CI boots a real Paper and a real Folia server with the plugin and runs `/mods` commands from
+  the console; `./gradlew runFolia` starts a local Folia test server.
 
 ### Fixed
 - `/mods inspect <player>` only listed problems and counted the rest ("50 more are fine"). It now
