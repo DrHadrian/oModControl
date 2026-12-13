@@ -6,6 +6,7 @@ Supported: Paper and Folia 26.3.
 
 ### Added
 - `Sounds.HOVER` (shared with the other plugins; unused here so far), so `Sounds` is identical in every plugin again.
+- Shared `Lang`: the lists the status checks read (problems, languages) are volatile, so `/mods status` reads them safely on any thread (Folia).
 - Plugin foundation: `/mods help`, `info`, `version`, `reload`, `status` and `storage migrate`.
 - Storage in YAML, SQLite (default) or MySQL/MariaDB, with migration between any two of them.
 - English and German messages, editable in `lang/`.
