@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="de.drhadrian.oModControl.health.HealthCheckRunnerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T10:24:23.682Z" hostname="runnervmnwato" time="0.034">
+<testsuite name="de.drhadrian.oModControl.health.HealthCheckRunnerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-13T19:43:43.308Z" hostname="runnervm5g69j" time="0.034">
   <properties/>
-  <testcase name="fastRunSkipsSlowChecksAndKeepsTheOrder()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.009"/>
+  <testcase name="fastRunSkipsSlowChecksAndKeepsTheOrder()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.003"/>
   <testcase name="blockingChecksRunOnTheAsyncExecutor()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.001"/>
-  <testcase name="exceptionsAndMissingResultsCountAsFailures()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.001"/>
+  <testcase name="exceptionsAndMissingResultsCountAsFailures()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.004"/>
   <testcase name="consoleSummary()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.02"/>
   <testcase name="resultFactories()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

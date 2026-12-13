@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.log.ActionLogTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-13T19:43:43.343Z" hostname="runnervm5g69j" time="0.128">
+  <properties/>
+  <testcase name="aNewFileAfterMidnight()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.023"/>
+  <testcase name="keepDaysDeletesExactlyTheOldFilesAndEntries()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.022"/>
+  <testcase name="zeroKeepsEverything()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.017"/>
+  <testcase name="anActionGoesToTodaysFileAndTheHistory()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.014"/>
+  <testcase name="eachSwitchStopsOnlyItsOwnLog()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.017"/>
+  <testcase name="aWriteFailureIsAWarningOnly()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.013"/>
+  <testcase name="whileTheStorageIsLockedOnlyTheFileIsWritten()" classname="de.drhadrian.oModControl.log.ActionLogTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
