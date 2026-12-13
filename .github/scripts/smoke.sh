@@ -37,6 +37,9 @@ send "mods status" 8
 send "mods reload" 6
 send "mods storage migrate sqlite yaml" 8
 send "mods storage migrate sqlite sqlite"
+# What the "switch now" button does: the reload opens YAML off the global thread and answers when it is in.
+sed -i -E 's/^(  type: *)sqlite/\1yaml/' "$RUN_DIR/plugins/oModControl/config.yml"
+send "mods reload" 8
 send "mods rules"
 send "mods queue"
 send "mods history"
@@ -57,6 +60,10 @@ check "reload answered" 'Configuration and language files reloaded|Reloaded with
 check "reload checks ran" 'Reload checks: [0-9]+ OK'
 check "migration verified" 'Copied and verified [0-9]+ records'
 check "same-type refused" 'Source and target storage are the same'
+check "reload switched to YAML" 'Using YAML storage'
+if [ "$(grep -Ec 'Reload checks: [0-9]+ OK' "$LOG")" -lt 2 ]; then
+  echo "::error title=smoke FAILED::the reload after switching to YAML did not answer"; fail=1
+fi
 check "rules list (empty)" 'There are no rules yet'
 check "approval queue (empty)" 'Nothing is waiting for a decision'
 check "history (empty)" 'Nothing has been logged yet'
