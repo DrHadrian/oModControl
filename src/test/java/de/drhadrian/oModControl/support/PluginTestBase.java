@@ -1,6 +1,7 @@
 package de.drhadrian.oModControl.support;
 
 import de.drhadrian.oModControl.Main;
+import de.drhadrian.oModControl.storage.StorageManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -33,6 +34,7 @@ public abstract class PluginTestBase {
 
     /** Waits for queued storage work, then runs the main-thread tasks it scheduled (twice, for chained replies). */
     protected void settle() {
+        awaitReopen(this.server, this.plugin.storage());
         if (!this.plugin.storage().locked()) {
             this.plugin.storage().backend().flush().join();
         }
@@ -42,6 +44,23 @@ public abstract class PluginTestBase {
         }
         this.server.getScheduler().performOneTick();
     }
+    /** Ticks the server until a storage reopen (a reload connecting in the background) is done. */
+    public static void awaitReopen(final ServerMock server, final StorageManager storage) {
+        final long deadline = System.currentTimeMillis() + 30_000;
+        while (storage.reopening()) {
+            if (System.currentTimeMillis() > deadline) {
+                throw new AssertionError("the storage was not reopened within 30 s");
+            }
+            server.getScheduler().performOneTick();
+            try {
+                Thread.sleep(5);
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError(e);
+            }
+        }
+    }
+
 
     /**
      * Ticks until {@code done}, for at most ten seconds (async tasks run on real threads, so this

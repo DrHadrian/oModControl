@@ -124,6 +124,10 @@ public final class StorageCommands {
             send(sender, Msg.of("omodcontrol.storage.already-running"), Sounds.ERROR);
             return 0;
         }
+        if (this.storage.reopening()) {
+            send(sender, Msg.of("omodcontrol.storage.reconnecting"), Sounds.WARN);
+            return 0;
+        }
         this.busy = true;
         this.cancelled = false;
         final ExecutorService thread = Executors.newSingleThreadExecutor(r -> {
@@ -154,6 +158,11 @@ public final class StorageCommands {
             closeAll(source, target, thread);
             this.busy = false;
             this.failed(sender, to, error == null ? new StorageException("could not count the target data") : error);
+        } else if (this.storage.reopening()) {
+            // A reload started reconnecting while the backends were opened: the copy must not start under it.
+            closeAll(source, target, thread);
+            this.busy = false;
+            send(sender, Msg.of("omodcontrol.storage.reconnecting"), Sounds.WARN);
         } else if (existing > 0 && !confirmed) {
             closeAll(source, target, thread);
             this.busy = false;
@@ -269,6 +278,10 @@ public final class StorageCommands {
             send(sender, Msg.of("omodcontrol.storage.already-running"), Sounds.ERROR);
             return;
         }
+        if (this.storage.reopening()) {
+            send(sender, Msg.of("omodcontrol.storage.reconnecting"), Sounds.WARN);
+            return;
+        }
         try {
             this.plugin.configFile().set("storage.type", to.configName());
         } catch (final IOException | InvalidConfigurationException e) {
@@ -277,13 +290,15 @@ public final class StorageCommands {
             send(sender, Msg.of("omodcontrol.common.internal-error"), Sounds.ERROR);
             return;
         }
-        this.plugin.reload();
-        if (this.storage.locked()) {
-            send(sender, Msg.of("omodcontrol.storage.unavailable"), Sounds.ERROR);
-            return;
-        }
-        this.plugin.getSLF4JLogger().info(sender.getName() + " switched the storage to " + to.displayName() + ".");
-        send(sender, Msg.of("omodcontrol.storage.switched", Argument.component("type", typeName(to))), Sounds.SUCCESS);
+        // The answer waits until the new storage is connected (or failed); the game threads don't.
+        this.plugin.reload().thenRun(() -> {
+            if (this.storage.locked()) {
+                send(sender, Msg.of("omodcontrol.storage.unavailable"), Sounds.ERROR);
+                return;
+            }
+            this.plugin.getSLF4JLogger().info(sender.getName() + " switched the storage to " + to.displayName() + ".");
+            send(sender, Msg.of("omodcontrol.storage.switched", Argument.component("type", typeName(to))), Sounds.SUCCESS);
+        });
     }
 
     /** On disable: stops a running migration (the target is rolled back) and waits for it briefly. */

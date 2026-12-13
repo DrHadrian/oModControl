@@ -111,24 +111,53 @@ public final class PackService {
         return this.lastProblem;
     }
 
-    /** Reads the pack from the storage (blocking: on enable and after the storage changed). */
+    /** What {@link #load()} reads from the storage. */
+    public record Stored(List<PackFileRecord> files, String version) {
+    }
+
+    /** Reads the pack from the storage (blocking: on enable; after a reload {@link #read()} and {@link #apply} instead). */
     public void load() {
         if (this.storage.locked()) {
+            this.apply(null, null);
+            return;
+        }
+        Stored stored = null;
+        Exception failure = null;
+        try {
+            final CompletableFuture<List<PackFileRecord>> files = this.storage.table(RecordType.PACK).all();
+            final CompletableFuture<String> version = this.versionRead();
+            stored = new Stored(files.get(30, TimeUnit.SECONDS), version.get(30, TimeUnit.SECONDS));
+        } catch (final Exception e) {
+            failure = e;
+        }
+        this.apply(stored, failure);
+    }
+
+    private CompletableFuture<String> versionRead() {
+        return this.storage.table(RecordType.STATE).find(VERSION_STATE).thenApply(state -> state.map(StateRecord::value).orElse(""));
+    }
+
+    /** Queues the reads of {@link #load()} without waiting. Only while the storage isn't locked. */
+    public CompletableFuture<Stored> read() {
+        final CompletableFuture<List<PackFileRecord>> files = this.storage.table(RecordType.PACK).all();
+        final CompletableFuture<String> version = this.versionRead();
+        return files.thenCombine(version, Stored::new);
+    }
+
+    /** Takes over what {@link #read()} returned (global thread); nothing ({@code stored} and {@code error} null): the storage is locked. */
+    public void apply(final @Nullable Stored stored, final @Nullable Throwable error) {
+        if (stored == null) {
+            if (error != null) {
+                this.logger.error("Could not read the modpack from the storage: " + StorageException.reason(error), error);
+            }
             this.files = Map.of();
             this.version = "";
             return;
         }
-        try {
-            final List<PackFileRecord> stored = this.storage.table(RecordType.PACK).all().get(30, TimeUnit.SECONDS);
-            final Map<String, PackFileRecord> map = new TreeMap<>();
-            stored.forEach(f -> map.put(f.project(), f));
-            this.files = Map.copyOf(map);
-            this.version = this.storage.table(RecordType.STATE).find(VERSION_STATE).get(30, TimeUnit.SECONDS).map(StateRecord::value).orElse("");
-        } catch (final Exception e) {
-            this.logger.error("Could not read the modpack from the storage: " + StorageException.reason(e), e);
-            this.files = Map.of();
-            this.version = "";
-        }
+        final Map<String, PackFileRecord> map = new TreeMap<>();
+        stored.files().forEach(f -> map.put(f.project(), f));
+        this.files = Map.copyOf(map);
+        this.version = stored.version();
     }
 
     // ================================================================== versions

@@ -379,9 +379,15 @@ public class Main extends JavaPlugin {
             Texts.send(actor, Msg.of("omodcontrol.storage.busy"), Sounds.WARN);
             return false;
         }
-        this.reload();
+        final CompletableFuture<Void> settled = this.reload();
         this.getSLF4JLogger().info(actor.getName() + " reloaded the configuration.");
-        this.diagnostics.afterReload(actor);
+        // The answer waits until a reopened storage is connected (or failed), so it reports the new one.
+        settled.whenComplete((v, error) -> {
+            if (error != null) {
+                this.getSLF4JLogger().error("Error while loading the data from the reopened storage", error);
+            }
+            this.diagnostics.afterReload(actor);
+        });
         return true;
     }
 
@@ -396,21 +402,23 @@ public class Main extends JavaPlugin {
             } catch (final IOException | InvalidConfigurationException e) {
                 throw new CompletionException(e);
             }
-        }, this.async).thenRunAsync(this::reload, this.mainThread);
+        }, this.async).thenComposeAsync(v -> this.reload(), this.mainThread);
     }
 
     /**
      * Re-reads config.yml and the lang files. If the storage settings changed (or the storage was
-     * locked), the old backend is flushed and closed and the new one opened.
+     * locked), the new backend is opened off the game threads, the old one is flushed and closed, and
+     * the rules and the pack are read from the new one. Global thread; the future completes there once
+     * the new backend took over (right away when the storage stays).
      */
-    public void reload() {
+    public CompletableFuture<Void> reload() {
         this.dialogs.open().closeAll();
         final Loaded loaded = this.loadConfig();
         if (!loaded.readable()) {
             // Keep running exactly as before; the broken file is reported by the config check.
             this.getSLF4JLogger().warn("config.yml can't be read, so the settings loaded before stay active. Only the language files were reloaded.");
             this.translations.load(this.config.prefixName());
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         this.config = loaded.config();
         this.translations.load(this.config.prefixName());
@@ -421,7 +429,7 @@ public class Main extends JavaPlugin {
         this.checks.settings(this.config.check());
         this.actions.settings(this.config.logging());
         this.packs.settings(this.config.pack());
-        this.reopenStorage(loaded.storage(), false);
+        return this.reopenStorage(loaded.storage(), false);
     }
 
     /**
@@ -429,27 +437,56 @@ public class Main extends JavaPlugin {
      * migration replaced the active backend's data). If it can't be opened the storage is locked
      * afterwards.
      */
-    public void reloadStorage(final boolean force) {
+    public CompletableFuture<Void> reloadStorage(final boolean force) {
         final StorageSettings current = this.storage.settings();
         if (!this.configReadable && current == null) {
-            return; // the storage settings are unknown: stay locked
+            return CompletableFuture.completedFuture(null); // the storage settings are unknown: stay locked
         }
         final @Nullable StorageSettings settings = this.configReadable
             ? StorageSettings.load(this.getConfig(), this.getDataFolder(), this.getSLF4JLogger()) : current;
-        if (settings != null) {
-            this.reopenStorage(settings, force);
-        }
+        return settings == null ? CompletableFuture.completedFuture(null) : this.reopenStorage(settings, force);
     }
 
-    private void reopenStorage(final StorageSettings settings, final boolean force) {
-        if (force) {
-            this.storage.close();
-        }
-        if (this.storage.reopen(settings)) {
-            this.checks.load(); // the rules and known files of the (new) storage
-            this.packs.load();
+    /** Global thread: reopens the storage when needed, reads the rules and the pack from the new one, and syncs the pack. */
+    private CompletableFuture<Void> reopenStorage(final StorageSettings settings, final boolean force) {
+        return this.storage.reopen(settings, force, this.async, this.mainThread)
+            .thenCompose(reopened -> reopened ? this.loadFromStorage() : CompletableFuture.<Void>completedFuture(null))
+            .thenRun(this.packs::sync);
+    }
+
+    /**
+     * Global thread: the rules, known files and the pack of the (new) storage. They are read on the
+     * storage thread while writes wait ("data is being migrated"), and taken over here, so no game
+     * thread waits for the storage; until then the rules read before stay in use. Completes here.
+     */
+    private CompletableFuture<Void> loadFromStorage() {
+        if (this.storage.locked()) {
+            this.checks.apply(null, null); // nothing is checked without storage
+            this.packs.apply(null, null);
             this.checks.refreshInstalls();
+            return CompletableFuture.completedFuture(null);
         }
-        this.packs.sync();
+        final boolean froze = this.storage.freeze();
+        final CompletableFuture<CheckService.Stored> rules = this.checks.read();
+        final CompletableFuture<PackService.Stored> pack = this.packs.read();
+        return CompletableFuture.allOf(rules, pack).handleAsync((v, ignored) -> {
+            if (froze) {
+                this.storage.unfreeze();
+            }
+            this.checks.apply(result(rules), error(rules));
+            this.packs.apply(result(pack), error(pack));
+            this.checks.refreshInstalls();
+            return (Void) null;
+        }, this.mainThread);
+    }
+
+    /** A finished read's result, or null if it failed. */
+    private static <T> @Nullable T result(final CompletableFuture<T> done) {
+        return done.isCompletedExceptionally() ? null : done.join();
+    }
+
+    /** Why a finished read failed, or null. */
+    private static @Nullable Throwable error(final CompletableFuture<?> done) {
+        return done.handle((value, error) -> error).join();
     }
 }
