@@ -424,4 +424,10 @@ the main thread). Commands are handed to it; storage futures continue on it with
 checked on Paper's async configuration thread (which may wait): the rules are an immutable snapshot
 (`RuleSet`) and the file cache a concurrent map, so they are read from there without hopping
 threads. Plugin messages arrive on network threads; each connection's conversation (`Session`) is
-synchronized. Modrinth requests run on Java's HTTP threads.
+synchronized. Modrinth requests run on Java's HTTP threads. A reload that opens another storage
+connects in the background while the old one keeps working (the same storage type, e.g. other MySQL
+settings, is closed first and locked until the new connection is open), then the new one takes over
+on the global thread; the rules and the pack are then read on the storage thread while writes wait and
+taken over on the global thread (the rules read before stay in use until then). No game thread waits
+for the database (only startup does, before anything ticks); `/mods reload` answers once the new
+storage is connected.

@@ -119,41 +119,89 @@ public final class CheckService {
         }
     }
 
+    /** Everything {@link #load()} reads from the storage. */
+    public record Stored(List<RuleRecord> rules, long version, List<FileRecord> files, List<ProjectRecord> projects,
+                         List<PlayerRecord> players, List<ExemptionRecord> exemptions) {
+    }
+
+    /** The reads behind {@link Stored}, queued on the storage thread in this order. */
+    private record Reads(CompletableFuture<List<RuleRecord>> rules, CompletableFuture<Long> version,
+                         CompletableFuture<List<FileRecord>> files, CompletableFuture<List<ProjectRecord>> projects,
+                         CompletableFuture<List<PlayerRecord>> players, CompletableFuture<List<ExemptionRecord>> exemptions) {
+
+        private CompletableFuture<Stored> all() {
+            return CompletableFuture.allOf(this.rules, this.version, this.files, this.projects, this.players, this.exemptions)
+                .thenApply(v -> new Stored(this.rules.join(), this.version.join(), this.files.join(), this.projects.join(),
+                    this.players.join(), this.exemptions.join()));
+        }
+    }
+
+    private Reads reads() {
+        return new Reads(this.storage.table(RecordType.RULES).all(),
+            this.storage.table(RecordType.STATE).find(RULE_VERSION).thenApply(state -> state
+                .map(StateRecord::value).map(CheckService::parseVersion).orElse(0L)),
+            this.storage.table(RecordType.FILES).all(),
+            this.storage.table(RecordType.PROJECTS).all(),
+            this.storage.table(RecordType.PLAYERS).all(),
+            this.storage.table(RecordType.EXEMPTIONS).all());
+    }
+
     /**
-     * Reads rules, known files and project names from the storage (blocking: on enable and after the
-     * storage changed, before logins are checked). Without storage nothing is checked.
+     * Reads rules, known files and project names from the storage (blocking: on enable, before
+     * logins are checked). Without storage nothing is checked. After a reload uses {@link #read()}
+     * and {@link #apply} instead, so the global thread doesn't wait.
      */
     public void load() {
+        if (this.storage.locked()) {
+            this.apply(null, null);
+            return;
+        }
+        Stored stored = null;
+        Exception failure = null;
+        try {
+            final Reads reads = this.reads();
+            stored = new Stored(reads.rules().get(30, TimeUnit.SECONDS), reads.version().get(30, TimeUnit.SECONDS),
+                reads.files().get(30, TimeUnit.SECONDS), reads.projects().get(30, TimeUnit.SECONDS),
+                reads.players().get(30, TimeUnit.SECONDS), reads.exemptions().get(30, TimeUnit.SECONDS));
+        } catch (final Exception e) {
+            failure = e;
+        }
+        this.apply(stored, failure);
+    }
+
+    /** Queues the reads of {@link #load()} without waiting. Only while the storage isn't locked. */
+    public CompletableFuture<Stored> read() {
+        return this.reads().all();
+    }
+
+    /**
+     * Takes over what {@link #read()} returned (global thread). Nothing ({@code stored} and
+     * {@code error} null): the storage is locked, nothing is checked. A failed read locks the storage.
+     */
+    public void apply(final @Nullable Stored stored, final @Nullable Throwable error) {
         this.known.clear();
         this.exemptions.clear();
-        if (this.storage.locked()) {
+        if (stored == null && error == null) {
             this.rules = RuleSet.EMPTY;
             this.files.load(List.of(), List.of());
             return;
         }
-        try {
-            final List<RuleRecord> stored = this.storage.table(RecordType.RULES).all().get(30, TimeUnit.SECONDS);
-            final long version = this.storage.table(RecordType.STATE).find(RULE_VERSION).get(30, TimeUnit.SECONDS)
-                .map(StateRecord::value).map(CheckService::parseVersion).orElse(0L);
-            final List<FileRecord> knownFiles = this.storage.table(RecordType.FILES).all().get(30, TimeUnit.SECONDS);
-            final List<ProjectRecord> projects = this.storage.table(RecordType.PROJECTS).all().get(30, TimeUnit.SECONDS);
-            final List<PlayerRecord> players = this.storage.table(RecordType.PLAYERS).all().get(30, TimeUnit.SECONDS);
-            final List<ExemptionRecord> exempt = this.storage.table(RecordType.EXEMPTIONS).all().get(30, TimeUnit.SECONDS);
-            this.rules = RuleSet.of(version, stored);
-            this.files.load(knownFiles, projects);
-            // The newest check wins when two players had the same name.
-            players.stream().sorted(java.util.Comparator.comparingLong(PlayerRecord::lastCheck))
-                .forEach(p -> this.known.put(p.name().toLowerCase(Locale.ROOT), p));
-            exempt.forEach(e -> this.exemptions.put(e.player(), e));
-            this.logger.info("Loaded " + stored.size() + " mod rules (version " + version + ") and " + knownFiles.size() + " known files.");
-        } catch (final Exception e) {
-            this.logger.error("Could not read the rules from the storage: " + StorageException.reason(e)
-                + ". Every player is let in unchecked until this is fixed and the plugin is reloaded.", e);
+        if (stored == null) {
+            this.logger.error("Could not read the rules from the storage: " + StorageException.reason(error)
+                + ". Every player is let in unchecked until this is fixed and the plugin is reloaded.", error);
             this.rules = RuleSet.EMPTY;
             this.files.load(List.of(), List.of());
-            this.storage.lock("the rules couldn't be read (" + StorageException.reason(e) + ")");
+            this.storage.lock("the rules couldn't be read (" + StorageException.reason(error) + ")");
             return;
         }
+        this.rules = RuleSet.of(stored.version(), stored.rules());
+        this.files.load(stored.files(), stored.projects());
+        // The newest check wins when two players had the same name.
+        stored.players().stream().sorted(java.util.Comparator.comparingLong(PlayerRecord::lastCheck))
+            .forEach(p -> this.known.put(p.name().toLowerCase(Locale.ROOT), p));
+        stored.exemptions().forEach(e -> this.exemptions.put(e.player(), e));
+        this.logger.info("Loaded " + stored.rules().size() + " mod rules (version " + stored.version() + ") and "
+            + stored.files().size() + " known files.");
         this.refreshInstalls();
     }
 

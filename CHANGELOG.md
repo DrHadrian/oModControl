@@ -30,6 +30,12 @@ Supported: Paper and Folia 26.3.
   the console; `./gradlew runFolia` starts a local Folia test server.
 
 ### Fixed
+- `/mods reload` and storage switches paused the server while a database connected and while the
+  rules were read. The new storage is now opened in the background while the old one keeps working
+  (the same storage type, e.g. other MySQL settings, is closed first and locked until then), then
+  takes over on the global thread; the rules and the pack are read on the storage thread and
+  taken over on the global thread. The answer comes once the new storage is connected. A migration
+  can't start while a reload reconnects (new message `storage.reconnecting`).
 - `/mods inspect <player>` only listed problems and counted the rest ("50 more are fine"). It now
   lists every mod and pack with its status under the current rules (to remove, to update,
   undecided, required, recommended, allowed), problems first, then by name, 15 per page
