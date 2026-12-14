@@ -336,34 +336,47 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // Each step on its own: one that fails is logged and the rest still runs, above all closing the storage.
         for (final Threads.Repeating task : this.tasks) {
-            task.cancel();
+            this.disableStep("stop a task", task::cancel);
         }
         this.tasks.clear();
-        this.getServer().getMessenger().unregisterIncomingPluginChannel(this);
-        this.getServer().getMessenger().unregisterOutgoingPluginChannel(this);
+        this.disableStep("unregister the plugin channels", () -> {
+            this.getServer().getMessenger().unregisterIncomingPluginChannel(this);
+            this.getServer().getMessenger().unregisterOutgoingPluginChannel(this);
+        });
         if (this.modrinth != null) {
-            this.modrinth.close();
+            this.disableStep("close the Modrinth client", this.modrinth::close);
             this.modrinth = null;
         }
         if (this.actions != null) {
-            this.actions.files().close(); // writes every queued line first
+            this.disableStep("close the log file", () -> this.actions.files().close()); // writes every queued line first
         }
         if (this.dialogs != null) {
-            this.dialogs.open().closeAll();
+            this.disableStep("close the open dialogs", () -> this.dialogs.open().closeAll());
         }
         if (this.translations != null) {
-            this.translations.unload();
+            this.disableStep("unload the lang files", this.translations::unload);
         }
         if (this.migrations != null) {
-            this.migrations.cancelRunning(); // the target is rolled back
+            this.disableStep("stop a running migration", this.migrations::cancelRunning); // the target is rolled back
         }
         if (this.storage != null) {
-            this.storage.unfreeze(); // a cancelled migration leaves writes frozen
-            this.storage.close(); // finishes every queued write first
+            this.disableStep("unfreeze the storage", this.storage::unfreeze); // a cancelled migration leaves writes frozen
+            this.disableStep("close the storage", this.storage::close); // finishes every queued write first
         }
         Threads.install(null);
     }
+
+    /** One step of {@link #onDisable()}: a failure is logged and the remaining steps still run. */
+    private void disableStep(final String what, final Runnable step) {
+        try {
+            step.run();
+        } catch (final RuntimeException | LinkageError e) {
+            this.getSLF4JLogger().error("Could not " + what + " while disabling; the rest goes on.", e);
+        }
+    }
+
 
     /**
      * {@code /mods reload}: checks the permission itself, since commands can also come from other

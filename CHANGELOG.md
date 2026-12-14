@@ -30,6 +30,7 @@ Supported: Paper and Folia 26.3.
   the console; `./gradlew runFolia` starts a local Folia test server.
 
 ### Fixed
+- Every step of `onDisable` runs on its own: one that fails (as display removal did on Folia's shutdown thread in oGraves and oShops) is logged and the rest still runs, so the storage is always closed.
 - `/mods reload` and storage switches paused the server while a database connected and while the
   rules were read. The new storage is now opened in the background while the old one keeps working
   (the same storage type, e.g. other MySQL settings, is closed first and locked until then), then
