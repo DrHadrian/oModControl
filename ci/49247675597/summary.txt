@@ -1,0 +1,7 @@
+run=49247675597
+sha=cb0fdad68a2548b500518b2ed1b5921b00b7ecf1
+ref=folia-shutdown
+status=success
+build=success
+paper-smoke=success
+folia-smoke=success

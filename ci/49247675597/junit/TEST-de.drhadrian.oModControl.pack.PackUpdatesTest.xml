@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.pack.PackUpdatesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-14T08:50:42.931Z" hostname="runnervm5g69j" time="0.589">
+  <properties/>
+  <testcase name="rollbackClearsMinimumsNewerThanThePack()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.065"/>
+  <testcase name="anUpToDateFileIsntOutdated()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.05"/>
+  <testcase name="aFailedUploadSetsNoMinimum()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.095"/>
+  <testcase name="theChangelogListsTheChanges()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.056"/>
+  <testcase name="updatingTheSameFoundTwiceChangesNothing()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.045"/>
+  <testcase name="updatingRightAwaySetsTheMinimumAtOnceWithoutUploads()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.044"/>
+  <testcase name="optionalUpdatesSetNoMinimum()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.043"/>
+  <testcase name="withUploadsTheMinimumWaitsForTheUpload()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.093"/>
+  <testcase name="movingToAnotherMinecraftVersion()" classname="de.drhadrian.oModControl.pack.PackUpdatesTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

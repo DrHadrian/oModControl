@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.command.QueueCommandsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-14T08:50:40.300Z" hostname="runnervm5g69j" time="0.33">
+  <properties/>
+  <testcase name="staffAreToldWhenTheyJoin()" classname="de.drhadrian.oModControl.command.QueueCommandsTest" time="0.079"/>
+  <testcase name="theQueueListsWhatNobodyDecidedOnMostUsedFirst()" classname="de.drhadrian.oModControl.command.QueueCommandsTest" time="0.053"/>
+  <testcase name="theConsoleGetsTheQueueInChat()" classname="de.drhadrian.oModControl.command.QueueCommandsTest" time="0.058"/>
+  <testcase name="decidingNeedsThePermissionAtTheClick()" classname="de.drhadrian.oModControl.command.QueueCommandsTest" time="0.053"/>
+  <testcase name="decidingFromTheQueueSavesTheRuleAndLeavesTheQueue()" classname="de.drhadrian.oModControl.command.QueueCommandsTest" time="0.082"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
