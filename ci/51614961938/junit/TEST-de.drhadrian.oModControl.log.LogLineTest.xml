@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.log.LogLineTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:31:06.225Z" hostname="runnervmee2he" time="0.014">
+  <properties/>
+  <testcase name="namesFollowTheScheme()" classname="de.drhadrian.oModControl.log.LogLineTest" time="0.001"/>
+  <testcase name="valuesAreQuotedAndEscapedWhenNeeded()" classname="de.drhadrian.oModControl.log.LogLineTest" time="0.001"/>
+  <testcase name="aPlayerActionWithATarget()" classname="de.drhadrian.oModControl.log.LogLineTest" time="0.006"/>
+  <testcase name="playerTextIsCut()" classname="de.drhadrian.oModControl.log.LogLineTest" time="0.002"/>
+  <testcase name="thePluginHasNoUuidAndEmptyDetailsAreLeftOut()" classname="de.drhadrian.oModControl.log.LogLineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

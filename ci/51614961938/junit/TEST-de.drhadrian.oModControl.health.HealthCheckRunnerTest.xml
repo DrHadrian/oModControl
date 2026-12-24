@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="de.drhadrian.oModControl.health.HealthCheckRunnerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T11:00:37.033Z" hostname="runnervmnwato" time="0.042">
+<testsuite name="de.drhadrian.oModControl.health.HealthCheckRunnerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:31:06.085Z" hostname="runnervmee2he" time="0.024">
   <properties/>
-  <testcase name="fastRunSkipsSlowChecksAndKeepsTheOrder()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.002"/>
-  <testcase name="blockingChecksRunOnTheAsyncExecutor()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.002"/>
-  <testcase name="exceptionsAndMissingResultsCountAsFailures()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.004"/>
-  <testcase name="consoleSummary()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.026"/>
-  <testcase name="resultFactories()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.003"/>
+  <testcase name="fastRunSkipsSlowChecksAndKeepsTheOrder()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.003"/>
+  <testcase name="blockingChecksRunOnTheAsyncExecutor()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.001"/>
+  <testcase name="exceptionsAndMissingResultsCountAsFailures()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.003"/>
+  <testcase name="consoleSummary()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.014"/>
+  <testcase name="resultFactories()" classname="de.drhadrian.oModControl.health.HealthCheckRunnerTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[java.lang.NullPointerException: No translation found for omodcontrol.status.check.config
 	at com.google.common.base.Preconditions.checkNotNull(Preconditions.java:974)
