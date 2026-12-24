@@ -4,6 +4,9 @@
 
 Supported: Paper and Folia 26.3.
 
+### Changed
+- **Chat colours: the o-net raspberry palette** (decided 24 Dec 2026), the same as the o-net website's dark mode: `<primary>` #F2798F, `<hl>` #EAEBEF (white), `<success>` #74D3B3, `<error>` #FFA474, `<warn>` #F2C14E, `<muted>` #909298, base text #BABDC6; `<separator>` stays #555555. Shared class `Palette` changed; the new shared `PaletteColoursTest` checks it against a copy of the website's `colours.json` (`src/test/resources/kit/`). Language files are unchanged.
+
 ### Added
 - `Sounds.HOVER` (shared with the other plugins; unused here so far), so `Sounds` is identical in every plugin again.
 - Shared `Lang`: the lists the status checks read (problems, languages) are volatile, so `/mods status` reads them safely on any thread (Folia).
