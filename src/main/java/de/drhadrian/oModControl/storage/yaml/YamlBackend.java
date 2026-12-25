@@ -20,10 +20,13 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,6 +89,8 @@ public final class YamlBackend implements StorageBackend {
     private boolean missing;
     /** True between {@link #beginImport} and its commit or rollback: changes stay in memory. */
     private boolean importing;
+    /** The backup this object made last (a migration opens a new one), named when a failed commit can't put files back. */
+    private @Nullable String lastBackup;
     /** Tests only: see {@link #fileHook(FileHook)}. */
     private FileHook fileHook = fileName -> { };
 
@@ -283,6 +288,7 @@ public final class YamlBackend implements StorageBackend {
                 }
             }
             this.logger.info("Backed up YAML to " + target + ".");
+            this.lastBackup = target.toString();
             return target.toString();
         });
     }
@@ -305,8 +311,17 @@ public final class YamlBackend implements StorageBackend {
             if (this.importing) {
                 throw new StorageException("an import is already running");
             }
+            try {
+                for (final YamlTable<?> table : this.tables.values()) {
+                    table.saveAside(); // also reads each file, which can fail: nothing is cleared before all are set aside
+                }
+            } catch (final IOException | RuntimeException e) {
+                for (final YamlTable<?> table : this.tables.values()) {
+                    table.dropAside();
+                }
+                throw e;
+            }
             for (final YamlTable<?> table : this.tables.values()) {
-                table.saveAside();
                 table.records.clear();
                 table.unreadable.clear();
             }
@@ -368,22 +383,34 @@ public final class YamlBackend implements StorageBackend {
             for (final YamlTable<?> table : this.tables.values()) {
                 table.restoreAside();
             }
-            for (final YamlTable<?> table : written) {
+            // Newest first: each file then gets back the space it had, also on a full disk.
+            final List<String> notPutBack = new ArrayList<>();
+            for (final YamlTable<?> table : written.reversed()) {
                 try {
                     table.writeBack();
                 } catch (final IOException | RuntimeException again) {
-                    e.addSuppressed(again);
+                    notPutBack.add(table.file.getName());
+                    e.addSuppressed(new IOException("couldn't put back data/" + table.file.getName() + ": " + again.getMessage(), again));
                 }
             }
-            if (e.getSuppressed().length > 0) {
-                this.logger.error("A storage migration into YAML failed, and some files in " + this.folder.getPath()
-                    + " couldn't be put back. The data from before is in the newest backups/yaml-before-migration-* folder"
-                    + " (if there is none, YAML was empty before the migration).");
+            if (!notPutBack.isEmpty()) {
+                this.logger.error("A storage migration into YAML failed, and these files in " + this.folder.getPath()
+                    + " couldn't be put back: " + String.join(", ", notPutBack) + ". " + (this.lastBackup != null
+                        ? "The data from before the migration is in " + this.lastBackup + "."
+                        : "This migration made no backup (it makes one only when YAML holds entries it can read)."));
             }
             throw e;
         }
         for (final YamlTable<?> table : this.tables.values()) {
             table.dropAside();
+        }
+    }
+
+    private static byte[] checksum(final File file) throws IOException {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath()));
+        } catch (final NoSuchAlgorithmException e) {
+            throw new IllegalStateException("every Java has SHA-256", e);
         }
     }
 
@@ -400,8 +427,11 @@ public final class YamlBackend implements StorageBackend {
         private final List<Map<?, ?>> unreadable = new ArrayList<>();
         private @Nullable TreeMap<List<Object>, R> asideRecords;
         private @Nullable List<Map<?, ?>> asideUnreadable;
-        /** Whether this table's file existed when the import began (a failed commit removes a file it created). */
-        private boolean fileBeforeImport;
+        /**
+         * A checksum of this table's file when the import began, or null if there was no file (a failed
+         * commit removes a file it created, and leaves a file alone that still has this content).
+         */
+        private byte @Nullable [] fileBeforeImport;
 
         YamlTable(final RecordType<R> recordType) {
             this.recordType = recordType;
@@ -457,19 +487,30 @@ public final class YamlBackend implements StorageBackend {
             writeDoc(this.file, doc);
         }
 
-        void saveAside() {
+        void saveAside() throws IOException {
             this.asideRecords = new TreeMap<>(this.records);
             this.asideUnreadable = new ArrayList<>(this.unreadable);
-            this.fileBeforeImport = this.file.isFile();
+            this.fileBeforeImport = this.file.isFile() ? checksum(this.file) : null;
         }
 
         /** After a failed commit, with the records already put back: the file as it was before the import. */
         void writeBack() throws IOException {
-            if (this.fileBeforeImport) {
+            if (this.fileBeforeImport != null) {
+                if (this.stillAsBefore(this.fileBeforeImport)) {
+                    return; // never replaced (e.g. the write that failed): nothing to put back
+                }
                 this.save();
             } else if (this.file.isFile()) {
                 YamlBackend.this.fileHook.before(this.file.getName());
                 Files.delete(this.file.toPath()); // only a file this commit created, never something else in its place
+            }
+        }
+
+        private boolean stillAsBefore(final byte[] before) {
+            try {
+                return this.file.isFile() && Arrays.equals(before, checksum(this.file));
+            } catch (final IOException e) {
+                return false; // can't tell: write it back
             }
         }
 
