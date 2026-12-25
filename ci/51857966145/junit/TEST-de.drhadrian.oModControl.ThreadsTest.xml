@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="de.drhadrian.oModControl.ThreadsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T11:04:44.852Z" hostname="runnervmnwato" time="1.257">
+<testsuite name="de.drhadrian.oModControl.ThreadsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:41:43.495Z" hostname="runnervmee2he" time="1.192">
   <properties/>
-  <testcase name="anEntityTaskRunsAtOnceOnTheThreadThatOwnsTheEntity()" classname="de.drhadrian.oModControl.ThreadsTest" time="1.237"/>
+  <testcase name="anEntityTaskRunsAtOnceOnTheThreadThatOwnsTheEntity()" classname="de.drhadrian.oModControl.ThreadsTest" time="1.176"/>
   <testcase name="aBlockTaskRunsAtOnceOnTheThreadThatOwnsTheBlock()" classname="de.drhadrian.oModControl.ThreadsTest" time="0.008"/>
-  <testcase name="aBlockTaskFromAnotherThreadWaitsForThatRegionsTick()" classname="de.drhadrian.oModControl.ThreadsTest" time="0.009"/>
+  <testcase name="aBlockTaskFromAnotherThreadWaitsForThatRegionsTick()" classname="de.drhadrian.oModControl.ThreadsTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation

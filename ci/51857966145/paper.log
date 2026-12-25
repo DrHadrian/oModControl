@@ -1,0 +1,235 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: runServer
+> Task :processResources
+> Task :compileJava
+> Task :classes
+> Task :jar
+
+> Task :runServer
+Fetching latest Paper build for version 26.3...
+Latest build for 26.3 is 278.
+Downloading Paper 26.3 build 278...
+Done downloading Paper, took 0.341s.
+Verified SHA256 hash of downloaded jar.
+Starting Paper...
+
+Downloading mojang_26.3.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+2026-12-25T22:43:05.247692914Z ServerMain WARN Advanced terminal features are not available in this environment
+[22:43:05 INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS; Eclipse Adoptium Temurin-25.0.5.1+2) on Linux 7.0.0-1024-azure (amd64)
+[22:43:05 INFO]: [bootstrap] Loading Paper 26.3-278-ver/26.3@3ea487e (2026-12-23T17:38:36Z) for Minecraft 26.3
+[22:43:05 INFO]: [PluginInitializerManager] Initializing plugins...
+[22:43:05 INFO]: [PluginInitializerManager] Initialized 1 plugin
+[22:43:05 INFO]: [PluginInitializerManager] Bukkit plugins (1):
+ - oModControl (0.1.0-SNAPSHOT+7b72fc0)
+[22:43:09 INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Initialising converters for DataConverter...
+[22:43:09 INFO]: [com.destroystokyo.paper.profile.PaperServicesDiscoveryService] Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[22:43:09 INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Finished initialising converters for DataConverter in 475.1ms
+[22:43:09 INFO]: Found new data pack paper, loading it automatically
+[22:43:10 INFO]: No existing world data, creating new world
+[22:43:11 INFO]: Loaded 1866 advancements
+[22:43:11 INFO]: Starting minecraft server version 26.3
+[22:43:11 INFO]: Loading properties
+[22:43:11 INFO]: This server is running Paper version 26.3-278-ver/26.3@3ea487e (2026-12-23T17:38:36Z) (Implementing API version 26.3.build.278-stable)
+[22:43:11 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[22:43:11 INFO]: Server Ping Player Sample Count: 12
+[22:43:11 INFO]: Using 4 threads for Netty based IO
+[22:43:12 INFO]: [MoonriseCommon] Paper is using 1 worker threads, 1 I/O threads
+[22:43:12 INFO]: [ca.spottedleaf.moonrise.common.util.FMA] FMA supported: true (CPU feature flag)
+[22:43:12 INFO]: Default game type: SURVIVAL
+[22:43:12 INFO]: Generating keypair
+[22:43:12 INFO]: Starting Minecraft server on *:25565
+[22:43:12 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[22:43:12 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[22:43:12 INFO]: [SpigotLibraryLoader] [oModControl] Loading 1 libraries... please wait
+[22:43:12 INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.pom
+[22:43:12 INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.pom
+[22:43:12 INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-parent/2.0.17/slf4j-parent-2.0.17.pom
+[22:43:12 INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-bom/2.0.17/slf4j-bom-2.0.17.pom
+[22:43:12 INFO]: [SpigotLibraryLoader] Downloading https://maven-central.storage-download.googleapis.com/maven2/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar
+[22:43:12 INFO]: [SpigotLibraryLoader] [oModControl] Loaded library /home/runner/work/oModControl/oModControl/run/libraries/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar
+[22:43:12 INFO]: [SpigotLibraryLoader] [oModControl] Loaded library /home/runner/work/oModControl/oModControl/run/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+[22:43:13 INFO]: [oModControl] Loading server plugin oModControl v0.1.0-SNAPSHOT+7b72fc0
+[22:43:13 INFO]: Preparing level "world"
+[22:43:13 INFO]: Selecting spawn point for level 'minecraft:overworld'...
+[22:43:16 INFO]: Selecting spawn point for level 'minecraft:the_nether'...
+[22:43:16 INFO]: Selecting spawn point for level 'minecraft:the_end'...
+[22:43:16 INFO]: Loading 0 persistent chunks for level 'minecraft:overworld'...
+[22:43:16 INFO]: Preparing spawn area: 100%
+[22:43:16 INFO]: Prepared spawn area in 3601 ms
+[22:43:16 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[22:43:16 INFO]: Preparing spawn area: 100%
+[22:43:16 INFO]: Prepared spawn area in 775 ms
+[22:43:16 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[22:43:16 INFO]: Preparing spawn area: 100%
+[22:43:16 INFO]: Prepared spawn area in 174 ms
+[22:43:16 INFO]: Done preparing level "world" (3.845s)
+[22:43:16 INFO]: [oModControl] Enabling oModControl v0.1.0-SNAPSHOT+7b72fc0
+[22:43:17 INFO]: [oModControl] Created new SQLite storage (schema version 1).
+[22:43:17 INFO]: [oModControl] Using SQLite storage.
+[22:43:17 INFO]: [oModControl] Loaded 0 mod rules (version 0) and 0 known files.
+[22:43:17 INFO]: [oModControl] oModControl 0.1.0-SNAPSHOT+7b72fc0 enabled.
+[22:43:17 WARN]: [oModControl] Startup checks: 7 OK, 1 warning, 0 failed (13 ms)
+[22:43:17 WARN]: [oModControl]   WARN Mod check: 0 rules · 0 known files - report-only mode: nobody is refused
+[22:43:17 INFO]: [spark] Starting background profiler...
+[22:43:18 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[22:43:18 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:43:18 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[22:43:18 INFO]: Running delayed init tasks
+[22:43:18 INFO]: Done (13.625s)! For help, type "help"
+[22:43:18 INFO]: *************************************************************************************
+[22:43:18 INFO]: This is the first time you're starting this server.
+[22:43:18 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[22:43:18 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[22:43:18 INFO]: *************************************************************************************
+[22:43:22 INFO]: Mods » Commands
+[22:43:22 INFO]:   • /mods help – Shows all commands you can use.
+[22:43:22 INFO]:   • /mods info – Shows what this plugin does.
+[22:43:22 INFO]:   • /mods version – Shows the plugin and server version.
+[22:43:22 INFO]:   • /mods reload – Reloads the configuration and language files.
+[22:43:22 INFO]:   • /mods status – Shows the plugin's status and diagnostics.
+[22:43:22 INFO]:   • /mods queue – Shows what players use that nobody decided on yet.
+[22:43:22 INFO]:   • /mods add <project> <decision> – Decides on a Modrinth project (by its id or URL name).
+[22:43:22 INFO]:   • /mods rule <project|file|mod> <id> <decision> – Decides on a project, an exact file or a mod id.
+[22:43:22 INFO]:   • /mods remove <project|file|mod> <id> – Removes a rule.
+[22:43:22 INFO]:   • /mods minversion <project> <version|none> [grace-days] – Sets the oldest allowed version of a project.
+[22:43:22 INFO]:   • /mods rules [page] – Lists every rule.
+[22:43:22 INFO]:   • /mods inspect <player> [page] – Shows a player's last mod check.
+[22:43:22 INFO]:   • /mods exempt <player> <minutes> [reason] – Lets a player join without being refused, for a while.
+[22:43:22 INFO]:   • /mods unexempt <player> – Ends a player's exemption.
+[22:43:22 INFO]:   • /mods pack – Shows what is in the modpack.
+[22:43:22 INFO]:   • /mods pack build – Writes the modpack file (.mrpack).
+[22:43:22 INFO]:   • /mods pack import <file> – Imports a Modrinth modpack (.mrpack) from the import folder.
+[22:43:22 INFO]:   • /mods pack publish – Uploads the modpack as it is now to its Modrinth project.
+[22:43:22 INFO]:   • /mods outdated – Lists modpack files that have a newer version.
+[22:43:22 INFO]:   • /mods update [all|project] [optional|now|grace <days>] – Updates modpack files, and decides how soon players must follow.
+[22:43:22 INFO]:   • /mods pin <project> – Keeps a modpack file at its version (update all leaves it out).
+[22:43:22 INFO]:   • /mods unpin <project> – Lets update all update a pinned file again.
+[22:43:22 INFO]:   • /mods rollback – Goes back to the modpack before the last change.
+[22:43:22 INFO]:   • /mods versioncheck <game> – Checks which modpack files exist for another Minecraft version.
+[22:43:22 INFO]:   • /mods setversion <game> – Moves the modpack and the check to another Minecraft version.
+[22:43:22 INFO]:   • /mods history [page] – Shows the logged staff actions.
+[22:43:22 INFO]:   • /mods storage migrate <from> <to> – Copies all data to another storage type.
+[22:43:26 INFO]: Mods » Commands
+[22:43:26 INFO]:   • /mods help – Shows all commands you can use.
+[22:43:26 INFO]:   • /mods info – Shows what this plugin does.
+[22:43:26 INFO]:   • /mods version – Shows the plugin and server version.
+[22:43:26 INFO]:   • /mods reload – Reloads the configuration and language files.
+[22:43:26 INFO]:   • /mods status – Shows the plugin's status and diagnostics.
+[22:43:26 INFO]:   • /mods queue – Shows what players use that nobody decided on yet.
+[22:43:26 INFO]:   • /mods add <project> <decision> – Decides on a Modrinth project (by its id or URL name).
+[22:43:26 INFO]:   • /mods rule <project|file|mod> <id> <decision> – Decides on a project, an exact file or a mod id.
+[22:43:26 INFO]:   • /mods remove <project|file|mod> <id> – Removes a rule.
+[22:43:26 INFO]:   • /mods minversion <project> <version|none> [grace-days] – Sets the oldest allowed version of a project.
+[22:43:26 INFO]:   • /mods rules [page] – Lists every rule.
+[22:43:26 INFO]:   • /mods inspect <player> [page] – Shows a player's last mod check.
+[22:43:26 INFO]:   • /mods exempt <player> <minutes> [reason] – Lets a player join without being refused, for a while.
+[22:43:26 INFO]:   • /mods unexempt <player> – Ends a player's exemption.
+[22:43:26 INFO]:   • /mods pack – Shows what is in the modpack.
+[22:43:26 INFO]:   • /mods pack build – Writes the modpack file (.mrpack).
+[22:43:26 INFO]:   • /mods pack import <file> – Imports a Modrinth modpack (.mrpack) from the import folder.
+[22:43:26 INFO]:   • /mods pack publish – Uploads the modpack as it is now to its Modrinth project.
+[22:43:26 INFO]:   • /mods outdated – Lists modpack files that have a newer version.
+[22:43:26 INFO]:   • /mods update [all|project] [optional|now|grace <days>] – Updates modpack files, and decides how soon players must follow.
+[22:43:26 INFO]:   • /mods pin <project> – Keeps a modpack file at its version (update all leaves it out).
+[22:43:26 INFO]:   • /mods unpin <project> – Lets update all update a pinned file again.
+[22:43:26 INFO]:   • /mods rollback – Goes back to the modpack before the last change.
+[22:43:26 INFO]:   • /mods versioncheck <game> – Checks which modpack files exist for another Minecraft version.
+[22:43:26 INFO]:   • /mods setversion <game> – Moves the modpack and the check to another Minecraft version.
+[22:43:26 INFO]:   • /mods history [page] – Shows the logged staff actions.
+[22:43:26 INFO]:   • /mods storage migrate <from> <to> – Copies all data to another storage type.
+[22:43:30 INFO]: Mods » Checks which client mods players use when they join.
+[22:43:30 INFO]: Staff decide which mods are required, allowed or blocked, and players get help to fix their setup.
+[22:43:30 INFO]: Version 0.1.0-SNAPSHOT+7b72fc0 · by DrHadrian
+[22:43:34 INFO]: Mods » oModControl 0.1.0-SNAPSHOT+7b72fc0 on Paper 26.3 · by DrHadrian
+[22:43:38 INFO]: Mods » Status
+[22:43:38 INFO]:   • Version: 0.1.0-SNAPSHOT+7b72fc0 on Paper 26.3 ✔
+[22:43:38 INFO]:   • Storage: SQLite · schema 1 · 0 ms ✔
+[22:43:38 INFO]:   • Language files: de, en ✔
+[22:43:38 INFO]:   • Config: No problems ✔
+[22:43:38 INFO]:   • Mod check: 0 rules · 0 known files ⚠ report-only mode: nobody is refused
+[22:43:38 INFO]:   • Modpack: empty ✔
+[22:43:38 INFO]:   • Logging: log files · history · kept forever ✔
+[22:43:38 INFO]:   • Dependencies: SQLite, MySQL 9.2.0, HikariCP ✔
+[22:43:38 INFO]: OK: 7 · Warnings: 1 · Failed: 0 · 0 ms
+[22:43:46 INFO]: [oModControl] CONSOLE reloaded the configuration.
+[22:43:46 WARN]: [oModControl] Reload checks: 7 OK, 1 warning, 0 failed (3 ms)
+[22:43:46 WARN]: [oModControl]   WARN Mod check: 0 rules · 0 known files - report-only mode: nobody is refused
+[22:43:46 INFO]: Mods » Reloaded with 1 problems. Run /mods status for details.
+[22:43:52 INFO]: [oModControl] Created new YAML storage in plugins/oModControl/data (format version 1).
+[22:43:52 INFO]: Mods » Copying data from SQLite to YAML…
+[22:43:52 INFO]: [oModControl] CONSOLE started a storage migration from SQLite to YAML.
+[22:43:52 INFO]: [oModControl] Storage migration SQLite -> YAML finished: 0 records copied and verified (state values 0, rules 0, known files 0, projects 0, sightings 0, reports 0, history entries 0, exemptions 0, players 0, pack files 0, pack snapshots 0) in 9 ms. Old target data: not needed, the target was empty.
+[22:43:52 INFO]: Mods » Copied and verified 0 records. Switch to YAML now
+[22:44:00 INFO]: Mods » Source and target storage are the same.
+[22:44:04 INFO]: [oModControl] CONSOLE reloaded the configuration.
+[22:44:04 INFO]: [oModControl] Using YAML storage.
+[22:44:04 INFO]: [oModControl] Loaded 0 mod rules (version 0) and 0 known files.
+[22:44:04 WARN]: [oModControl] Reload checks: 7 OK, 1 warning, 0 failed (0 ms)
+[22:44:04 WARN]: [oModControl]   WARN Mod check: 0 rules · 0 known files - report-only mode: nobody is refused
+[22:44:04 INFO]: Mods » Reloaded with 1 problems. Run /mods status for details.
+[22:44:12 INFO]: Mods » There are no rules yet. Add one with /mods add.
+[22:44:16 INFO]: Mods » Nothing is waiting for a decision.
+[22:44:20 INFO]: Mods » Nothing has been logged yet.
+[22:44:24 INFO]: Mods » Status
+[22:44:24 INFO]:   • Version: 0.1.0-SNAPSHOT+7b72fc0 on Paper 26.3 ✔
+[22:44:24 INFO]:   • Storage: YAML · schema 1 · 0 ms ✔
+[22:44:24 INFO]:   • Language files: de, en ✔
+[22:44:24 INFO]:   • Config: No problems ✔
+[22:44:24 INFO]:   • Mod check: 0 rules · 0 known files ⚠ report-only mode: nobody is refused
+[22:44:24 INFO]:   • Modpack: empty ✔
+[22:44:24 INFO]:   • Logging: log files · history · kept forever ✔
+[22:44:24 INFO]:   • Dependencies: SQLite, MySQL 9.2.0, HikariCP ✔
+[22:44:24 INFO]: OK: 7 · Warnings: 1 · Failed: 0 · 0 ms
+[22:44:32 INFO]: System chat: Incorrect argument for command
+mods bogus<--[HERE]
+[22:44:36 INFO]: System chat: Stopping the server
+[22:44:36 INFO]: Stopping server
+[22:44:36 INFO]: [oModControl] Disabling oModControl v0.1.0-SNAPSHOT+7b72fc0
+[22:44:36 INFO]: Saving players
+[22:44:36 INFO]: Saving worlds
+[22:44:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[22:44:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[22:44:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[22:44:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[22:44:36 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.00s
+[22:44:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[22:44:36 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[22:44:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:44:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[22:44:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[22:44:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[22:44:36 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
+[22:44:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[22:44:36 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[22:44:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[22:44:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[22:44:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[22:44:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[22:44:36 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[22:44:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[22:44:36 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[22:44:36 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[22:44:36 INFO]: All RegionFile I/O tasks to complete
+[22:44:36 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[22:44:36 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798238552481.json
+
+BUILD SUCCESSFUL in 2m 14s
+4 actionable tasks: 4 executed
+Configuration cache entry stored.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.check.ReportCodecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:41:50.126Z" hostname="runnervmee2he" time="0.003">
+  <properties/>
+  <testcase name="damagedLinesAreSkipped()" classname="de.drhadrian.oModControl.check.ReportCodecTest" time="0.001"/>
+  <testcase name="actionsRoundTripWithoutTheirDownloadDetails()" classname="de.drhadrian.oModControl.check.ReportCodecTest" time="0.001"/>
+  <testcase name="entriesRoundTrip()" classname="de.drhadrian.oModControl.check.ReportCodecTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
