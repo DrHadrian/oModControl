@@ -33,6 +33,7 @@ Supported: Paper and Folia 26.3.
   the console; `./gradlew runFolia` starts a local Folia test server.
 
 ### Fixed
+- A storage migration into YAML could end half old, half new: when writing a file failed while the import was being finished (e.g. a full disk), the files already written kept the new data, the others the old, and the rollback did nothing. Now every table is put back as it was before the migration, in memory and on disk (a file the migration created is removed again), as oStats, oShops and oGraves do it. The files are put back newest first, so on a full disk each one gets back the space it had, and a file the failed write never replaced is left as it is (with its comments). If a file can't be put back either, the log names it and the backup this migration made, or says that it made none (it makes one only when YAML holds entries it can read).
 - Every step of `onDisable` runs on its own: one that fails (as display removal did on Folia's shutdown thread in oGraves and oShops) is logged and the rest still runs, so the storage is always closed.
 - `/mods reload` and storage switches paused the server while a database connected and while the
   rules were read. The new storage is now opened in the background while the old one keeps working
