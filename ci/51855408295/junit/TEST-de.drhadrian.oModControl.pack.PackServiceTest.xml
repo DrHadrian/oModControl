@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.pack.PackServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:39:38.842Z" hostname="runnervmee2he" time="0.459">
+  <properties/>
+  <testcase name="pinningChangesNoVersion()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.047"/>
+  <testcase name="snapshotsSurviveBeingStored()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.05"/>
+  <testcase name="changingRequiredToRecommendedFollowsWithoutANewDownload()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.047"/>
+  <testcase name="requiredAndRecommendedProjectsAreAddedAtTheirNewestVersion()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.056"/>
+  <testcase name="versionsCountUp()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.027"/>
+  <testcase name="theBuiltFileIsAModrinthPack()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.066"/>
+  <testcase name="removingTheRuleRemovesTheFileAndRollbackBringsItBack()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.035"/>
+  <testcase name="buildingNeedsTheLoaderVersion()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.033"/>
+  <testcase name="theClientModIsAddedAsRequired()" classname="de.drhadrian.oModControl.pack.PackServiceTest" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

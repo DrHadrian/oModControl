@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.command.PlayerCommandsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T22:39:36.952Z" hostname="runnervmee2he" time="0.583">
+  <properties/>
+  <testcase name="moderatorsExemptForUpToAnHour()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.088"/>
+  <testcase name="inspectShowsTheLastCheckUnderTheCurrentRules()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.069"/>
+  <testcase name="exemptPlayersAreShownInInspect()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.066"/>
+  <testcase name="unexemptEndsIt()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.062"/>
+  <testcase name="exemptionsSurviveARestart()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.054"/>
+  <testcase name="longerExemptionsNeedTheirOwnPermission()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.047"/>
+  <testcase name="inspectingSomeoneNeverChecked()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.052"/>
+  <testcase name="unknownPlayersAreRefusedByTheArgument()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.06"/>
+  <testcase name="inspectListsEveryModProblemsFirstThenByNameOnPages()" classname="de.drhadrian.oModControl.command.PlayerCommandsTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

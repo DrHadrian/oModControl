@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.storage.yaml.YamlImportTest" tests="4" skipped="0" failures="2" errors="0" timestamp="2026-12-25T22:39:46.665Z" hostname="runnervmee2he" time="0.038">
+  <properties/>
+  <testcase name="aCommittedImportIsWrittenAndLaterChangesAreSavedAgain()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.01"/>
+  <testcase name="aFailedCommitPutsEveryTableBackInMemoryAndOnDisk()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.014">
+    <failure message="org.opentest4j.AssertionFailedError: state values 12:rule.version| changed ==&gt; array contents differ at index [0], expected: &lt;97&gt; but was: &lt;-28&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: state values 12:rule.version| changed ==&gt; array contents differ at index [0], expected: &lt;97&gt; but was: &lt;-28&gt;
+	at org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1308)
+	at de.drhadrian.oModControl.storage.TestStorage.assertSameRecord(TestStorage.java:103)
+	at de.drhadrian.oModControl.storage.yaml.YamlImportTest.assertOldData(YamlImportTest.java:85)
+	at de.drhadrian.oModControl.storage.yaml.YamlImportTest.aFailedCommitPutsEveryTableBackInMemoryAndOnDisk(YamlImportTest.java:102)
+</failure>
+  </testcase>
+  <testcase name="stoppingDuringAnImportKeepsTheOldData()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.005"/>
+  <testcase name="stoppingAfterAFailedCommitKeepsTheOldData()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.007">
+    <failure message="org.opentest4j.AssertionFailedError: state values 12:rule.version| changed ==&gt; array contents differ at index [0], expected: &lt;97&gt; but was: &lt;-28&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: state values 12:rule.version| changed ==&gt; array contents differ at index [0], expected: &lt;97&gt; but was: &lt;-28&gt;
+	at org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1308)
+	at de.drhadrian.oModControl.storage.TestStorage.assertSameRecord(TestStorage.java:103)
+	at de.drhadrian.oModControl.storage.yaml.YamlImportTest.assertOldData(YamlImportTest.java:85)
+	at de.drhadrian.oModControl.storage.yaml.YamlImportTest.stoppingAfterAFailedCommitKeepsTheOldData(YamlImportTest.java:119)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

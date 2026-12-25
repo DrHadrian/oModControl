@@ -1,0 +1,7 @@
+run=51855408295
+sha=7b7341df70dd68bb3578e854d143f8ef694ef816
+ref=fix/yaml-import-rollback
+status=failure
+build=failure
+paper-smoke=skipped
+folia-smoke=skipped
