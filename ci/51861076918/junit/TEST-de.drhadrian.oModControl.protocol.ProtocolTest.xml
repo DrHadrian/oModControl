@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.protocol.ProtocolTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:02:43.148Z" hostname="runnervmee2he" time="0.023">
+  <properties/>
+  <testcase name="unknownTypesAndKindsAreRejected()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.001"/>
+  <testcase name="reportRoundTripWithEveryKindOfEntry()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.0"/>
+  <testcase name="challengeRoundTrip()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.0"/>
+  <testcase name="truncatedMessagesAreRejected()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.008"/>
+  <testcase name="packsNeedAHashAndEntriesAnId()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.001"/>
+  <testcase name="verdictRoundTrip()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.001"/>
+  <testcase name="leftoverBytesAreRejected()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.0"/>
+  <testcase name="aFullPartFitsIntoOneClientMessage()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.002"/>
+  <testcase name="otherVersionsAreRejected()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.001"/>
+  <testcase name="helloRoundTrip()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.001"/>
+  <testcase name="invalidHashesCantBeBuilt()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.0"/>
+  <testcase name="textsOverTheirLimitOrWithControlCharactersAreRejected()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.0"/>
+  <testcase name="oversizedMessagesAndCountsAreRejected()" classname="de.drhadrian.oModControl.protocol.ProtocolTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

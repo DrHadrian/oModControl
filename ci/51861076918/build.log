@@ -1,13 +1,26 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
 Starting a Gradle Daemon (subsequent builds will be faster)
 Calculating task graph as no cached configuration is available for tasks: build
+> Task :processTestResources
 > Task :processResources
-> Task :processTestResources NO-SOURCE
 > Task :compileJava
 > Task :classes
 > Task :jar
 > Task :assemble
-> Task :compileTestJava FROM-CACHE
-> Task :testClasses UP-TO-DATE
+> Task :compileTestJava
+> Task :testClasses
 
 > Task :test
 
@@ -46,6 +59,8 @@ CheckerTest > modRulesCoverFilesThatArentOnModrinth() PASSED
 
 CheckerTest > builtInMods() PASSED
 
+CheckerTest > theClientModItselfIsAlwaysAllowed() PASSED
+
 CheckerTest > aCustomBuildWithAnotherVersionIsOnlyUnlisted() PASSED
 
 CheckerTest > projectRulesDecide() PASSED
@@ -71,6 +86,82 @@ CheckerTest > unlistedPacksHaveTheirOwnSetting() PASSED
 CheckerTest > nothingReportedAndNoRulesIsFine() PASSED
 
 CheckerTest > missingRequiredModsAreInstalled() PASSED
+
+FileLookupTest > whenModrinthIsDownNothingIsRememberedAndTheFailureIsReported() PASSED
+
+FileLookupTest > filesNotOnModrinthAreAskedAgainWhenStale() PASSED
+
+FileLookupTest > storedKnowledgeIsLoaded() PASSED
+
+FileLookupTest > unknownFilesAreAskedOnceAndRemembered() PASSED
+
+FileLookupTest > entriesWithoutFilesAreNotAsked() PASSED
+
+InstallsTest > theNewestReleaseWinsThenBetaThenAlpha() PASSED
+
+InstallsTest > onlyRequiredRecommendedAndMinimumVersionProjectsNeedDownloads() PASSED
+
+InstallsTest > projectsWithoutAFittingVersionAreReported() PASSED
+
+InstallsTest > packsAreNotFilteredByLoaderAndFailuresKeepTheOldDownload() PASSED
+
+InstallsTest > theModpacksVersionIsOfferedWithoutAskingModrinth() PASSED
+
+LoginGateTest > aBrokenReportIsRefused() PASSED
+
+LoginGateTest > whenModrinthIsDownUnknownFilesAreLetIn() PASSED
+
+LoginGateTest > exemptPlayersAreLetInButStillChecked() PASSED
+
+LoginGateTest > reportOnlyLetsEveryoneInButStillRecords() PASSED
+
+LoginGateTest > unlistedModsAreBlockedByDefaultAndSaidWhatToRemove() PASSED
+
+LoginGateTest > aClientThatStopsHalfwayIsRefused() PASSED
+
+LoginGateTest > whatPlayersAreSeenWithIsSavedForTheQueue() PASSED
+
+LoginGateTest > requiredModsAreListed() PASSED
+
+LoginGateTest > aPlayerWithoutTheClientModIsRefused() PASSED
+
+LoginGateTest > withoutStorageNobodyIsChecked() PASSED
+
+LoginGateTest > theReasonIsInTheClientsLanguage() PASSED
+
+LoginGateTest > aPlayerWithAllowedModsIsLetIn() PASSED
+
+QueueTest > unresolvedFilesAndModifiedCopiesAreLeftOut() PASSED
+
+QueueTest > modrinthFilesCountAsTheirProjectAcrossVersions() PASSED
+
+QueueTest > packsAreQueuedByFileAndMostUsedComesFirst() PASSED
+
+QueueTest > decidedThingsAreLeftOut() PASSED
+
+ReportCodecTest > damagedLinesAreSkipped() PASSED
+
+ReportCodecTest > actionsRoundTripWithoutTheirDownloadDetails() PASSED
+
+ReportCodecTest > entriesRoundTrip() PASSED
+
+SessionTest > tooManyEntriesOverAllPartsFail() PASSED
+
+SessionTest > afterTheEndEverythingIsIgnored() PASSED
+
+SessionTest > serverMessagesFromTheClientAndGarbageFail() PASSED
+
+SessionTest > aReportBeforeTheHelloFails() PASSED
+
+SessionTest > eachChallengeIsNew() PASSED
+
+SessionTest > aReportWithTheWrongCodeFails() PASSED
+
+SessionTest > duplicatePartsAndMixedReportsFail() PASSED
+
+SessionTest > helloChallengeAndAReportInParts() PASSED
+
+SessionTest > aSecondHelloFails() PASSED
 
 CommandTreeTest > rootIsHiddenWithoutAnyPermission() PASSED
 
@@ -101,6 +192,56 @@ DescriptorTest > declaresFoliaSupport() PASSED
 DescriptorTest > allListsEveryConcreteNodeAndFollowsTheScheme() PASSED
 
 DescriptorTest > flagsAreInNoWildcard() PASSED
+
+PlayerCommandsTest > moderatorsExemptForUpToAnHour() PASSED
+
+PlayerCommandsTest > inspectShowsTheLastCheckUnderTheCurrentRules() PASSED
+
+PlayerCommandsTest > exemptPlayersAreShownInInspect() PASSED
+
+PlayerCommandsTest > unexemptEndsIt() PASSED
+
+PlayerCommandsTest > exemptionsSurviveARestart() PASSED
+
+PlayerCommandsTest > longerExemptionsNeedTheirOwnPermission() PASSED
+
+PlayerCommandsTest > inspectingSomeoneNeverChecked() PASSED
+
+PlayerCommandsTest > unknownPlayersAreRefusedByTheArgument() PASSED
+
+PlayerCommandsTest > inspectListsEveryModProblemsFirstThenByNameOnPages() PASSED
+
+QueueCommandsTest > staffAreToldWhenTheyJoin() PASSED
+
+QueueCommandsTest > theQueueListsWhatNobodyDecidedOnMostUsedFirst() PASSED
+
+QueueCommandsTest > theConsoleGetsTheQueueInChat() PASSED
+
+QueueCommandsTest > decidingNeedsThePermissionAtTheClick() PASSED
+
+QueueCommandsTest > decidingFromTheQueueSavesTheRuleAndLeavesTheQueue() PASSED
+
+RuleCommandsTest > addLooksTheProjectUpAndSavesTheRule() PASSED
+
+RuleCommandsTest > rulesSurviveARestart() PASSED
+
+RuleCommandsTest > historyShowsTheChangesNewestFirst() PASSED
+
+RuleCommandsTest > moderatorsCanListButNotChange() PASSED
+
+RuleCommandsTest > changingADecisionKeepsTheMinimumVersion() PASSED
+
+RuleCommandsTest > noChangesDuringAMigration() PASSED
+
+RuleCommandsTest > minimumVersionsNeedAnAllowedRuleAndAKnownVersion() PASSED
+
+RuleCommandsTest > modrinthBeingDownIsReported() PASSED
+
+RuleCommandsTest > removingAsksForConfirmationOnTheConsole() PASSED
+
+RuleCommandsTest > anUnknownProjectIsReported() PASSED
+
+RuleCommandsTest > rulesForModIdsAndFiles() PASSED
 
 SafeCommandTest > syntaxErrorsAreNotSwallowed() PASSED
 
@@ -148,6 +289,30 @@ HealthCheckRunnerTest > consoleSummary() PASSED
 
 HealthCheckRunnerTest > resultFactories() PASSED
 
+ActionLogTest > aNewFileAfterMidnight() PASSED
+
+ActionLogTest > keepDaysDeletesExactlyTheOldFilesAndEntries() PASSED
+
+ActionLogTest > zeroKeepsEverything() PASSED
+
+ActionLogTest > anActionGoesToTodaysFileAndTheHistory() PASSED
+
+ActionLogTest > eachSwitchStopsOnlyItsOwnLog() PASSED
+
+ActionLogTest > aWriteFailureIsAWarningOnly() PASSED
+
+ActionLogTest > whileTheStorageIsLockedOnlyTheFileIsWritten() PASSED
+
+LogLineTest > namesFollowTheScheme() PASSED
+
+LogLineTest > valuesAreQuotedAndEscapedWhenNeeded() PASSED
+
+LogLineTest > aPlayerActionWithATarget() PASSED
+
+LogLineTest > playerTextIsCut() PASSED
+
+LogLineTest > thePluginHasNoUuidAndEmptyDetailsAreLeftOut() PASSED
+
 ModrinthClientTest > manyHashesAreSplitIntoBatches() PASSED
 
 ModrinthClientTest > theUserAgentNamesThePluginAndContact() PASSED
@@ -163,6 +328,68 @@ ModrinthClientTest > projectVersionsAreFilteredAndNewestFirst() PASSED
 ModrinthClientTest > projectsAreAskedWithAJsonList() PASSED
 
 ModrinthClientTest > missingFieldsGetEmptyDefaults() PASSED
+
+MrpackTest > aLoaderVersionIsNeeded() PASSED
+
+MrpackTest > readingRefusesWhatIsntAModrinthPack() PASSED
+
+MrpackTest > aWrittenPackReadsBackTheSame() PASSED
+
+MrpackTest > readingSkipsUnsafeEntriesAndListsOverrides() PASSED
+
+MrpackTest > downloadsMustBeOnAHostModrinthAccepts() PASSED
+
+MrpackTest > theIndexHasEveryFieldTheFormatAsksFor() PASSED
+
+MrpackTest > theSameContentsGiveTheSameBytes() PASSED
+
+MrpackTest > unsafePathsAreRecognised() PASSED
+
+MrpackTest > fileNamesAreSafe() PASSED
+
+PackImportTest > importsExactVersionsAndRules() PASSED
+
+PackImportTest > importingAgainChangesNothing() PASSED
+
+PackImportTest > aFileThatIsntAPackIsRefused() PASSED
+
+PackImportTest > namesOutsideThePatternAreNotOffered() PASSED
+
+PackServiceTest > pinningChangesNoVersion() PASSED
+
+PackServiceTest > snapshotsSurviveBeingStored() PASSED
+
+PackServiceTest > changingRequiredToRecommendedFollowsWithoutANewDownload() PASSED
+
+PackServiceTest > requiredAndRecommendedProjectsAreAddedAtTheirNewestVersion() PASSED
+
+PackServiceTest > versionsCountUp() PASSED
+
+PackServiceTest > theBuiltFileIsAModrinthPack() PASSED
+
+PackServiceTest > removingTheRuleRemovesTheFileAndRollbackBringsItBack() PASSED
+
+PackServiceTest > buildingNeedsTheLoaderVersion() PASSED
+
+PackServiceTest > theClientModIsAddedAsRequired() PASSED
+
+PackUpdatesTest > rollbackClearsMinimumsNewerThanThePack() PASSED
+
+PackUpdatesTest > anUpToDateFileIsntOutdated() PASSED
+
+PackUpdatesTest > aFailedUploadSetsNoMinimum() PASSED
+
+PackUpdatesTest > theChangelogListsTheChanges() PASSED
+
+PackUpdatesTest > updatingTheSameFoundTwiceChangesNothing() PASSED
+
+PackUpdatesTest > updatingRightAwaySetsTheMinimumAtOnceWithoutUploads() PASSED
+
+PackUpdatesTest > optionalUpdatesSetNoMinimum() PASSED
+
+PackUpdatesTest > withUploadsTheMinimumWaitsForTheUpload() PASSED
+
+PackUpdatesTest > movingToAnotherMinecraftVersion() PASSED
 
 ProtocolTest > unknownTypesAndKindsAreRejected() PASSED
 
@@ -310,6 +537,38 @@ StorageMigratorTest > cancellingAYamlTargetRestoresItsFiles() PASSED
 
 StorageMigratorTest > largeDataIsCopiedInBatches() PASSED
 
+StorageReopenTest > aLockedStorageConnectsInTheBackground() PASSED
+
+StorageReopenTest > aForcedReopenClosesTheOldOneFirstAndIsLockedMeanwhile() PASSED
+
+StorageReopenTest > theSameTypeWithOtherSettingsIsClosedFirst() PASSED
+
+StorageReopenTest > closingWhileConnectingCallsTheReopenOff() PASSED
+
+StorageReopenTest > anUnreachableDatabaseLocksAndClosesTheOldOne() PASSED
+
+StorageReopenTest > aReopenWhileDataIsLoadingKeepsTheBackend() PASSED
+
+StorageReopenTest > closingBeforeTheBackgroundRanClosesTheOldBackendItself() PASSED
+
+StorageReopenTest > sameSettingsKeepTheBackendWithoutWaiting() PASSED
+
+StorageReopenTest > aSecondReopenWaitsForTheFirstAndComparesWithWhatItOpened() PASSED
+
+StorageReopenTest > anotherBackendIsOpenedInTheBackgroundWhileTheOldOneKeepsWorking() PASSED
+
+YamlImportTest > aCommittedImportIsWrittenAndLaterChangesAreSavedAgain() PASSED
+
+YamlImportTest > aFailedCommitPutsTheFilesBackInReverseOrder() PASSED
+
+YamlImportTest > aFailedCommitPutsEveryTableBackInMemoryAndOnDisk() PASSED
+
+YamlImportTest > stoppingDuringAnImportKeepsTheOldData() PASSED
+
+YamlImportTest > aFileTheFailedCommitNeverReplacedIsLeftAloneAndTheOthersAreNamed() PASSED
+
+YamlImportTest > stoppingAfterAFailedCommitKeepsTheOldData() PASSED
+
 FormatTest > coordinatesAreNotGrouped() PASSED
 
 FormatTest > itemAmounts() PASSED
@@ -356,6 +615,8 @@ LangTest > bundledFilesLoadWithoutProblems() PASSED
 
 LangTest > prefixUsesThePaletteAndTheConfiguredName() PASSED
 
+PaletteColoursTest > paletteIsTheWebsitesDarkMode() PASSED
+
 DialogLifecycleTest > errorsInButtonsAreReportedNotThrown() PASSED
 
 DialogLifecycleTest > answeredDialogsAreNotClosedAgain() PASSED
@@ -378,8 +639,8 @@ SoundsTest > everyConstantIsListedAndValid() PASSED
 
 > Task :check
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1793531200257.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798239715215.json
 
-BUILD SUCCESSFUL in 32s
-5 actionable tasks: 4 executed, 1 from cache
+BUILD SUCCESSFUL in 1m 5s
+6 actionable tasks: 6 executed
 Configuration cache entry stored.

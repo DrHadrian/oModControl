@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oModControl.storage.yaml.YamlImportTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T23:02:50.083Z" hostname="runnervmee2he" time="0.038">
+  <properties/>
+  <testcase name="aCommittedImportIsWrittenAndLaterChangesAreSavedAgain()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.01"/>
+  <testcase name="aFailedCommitPutsTheFilesBackInReverseOrder()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.006"/>
+  <testcase name="aFailedCommitPutsEveryTableBackInMemoryAndOnDisk()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.006"/>
+  <testcase name="stoppingDuringAnImportKeepsTheOldData()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.004"/>
+  <testcase name="aFileTheFailedCommitNeverReplacedIsLeftAloneAndTheOthersAreNamed()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.005"/>
+  <testcase name="stoppingAfterAFailedCommitKeepsTheOldData()" classname="de.drhadrian.oModControl.storage.yaml.YamlImportTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
