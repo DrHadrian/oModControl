@@ -86,6 +86,22 @@ public final class YamlBackend implements StorageBackend {
     private boolean missing;
     /** True between {@link #beginImport} and its commit or rollback: changes stay in memory. */
     private boolean importing;
+    /** Tests only: see {@link #fileHook(FileHook)}. */
+    private FileHook fileHook = fileName -> { };
+
+    /** Tests only: called before a file is written or removed. */
+    @FunctionalInterface
+    interface FileHook {
+        void before(String fileName) throws IOException;
+    }
+
+    /**
+     * Tests only: {@code hook} is called with a file's name (e.g. {@code rules.yml}) just before the file is
+     * written or removed; it may throw to act like a full disk.
+     */
+    void fileHook(final FileHook hook) {
+        this.fileHook = hook;
+    }
 
     public YamlBackend(final StorageSettings settings, final Logger logger, final boolean readOnly) {
         this.settings = settings;
@@ -437,6 +453,7 @@ public final class YamlBackend implements StorageBackend {
             all.addAll(this.unreadable);
             final YamlConfiguration doc = newDoc();
             doc.set(RECORDS, all);
+            YamlBackend.this.fileHook.before(this.file.getName());
             writeDoc(this.file, doc);
         }
 
@@ -451,6 +468,7 @@ public final class YamlBackend implements StorageBackend {
             if (this.fileBeforeImport) {
                 this.save();
             } else if (this.file.isFile()) {
+                YamlBackend.this.fileHook.before(this.file.getName());
                 Files.delete(this.file.toPath()); // only a file this commit created, never something else in its place
             }
         }

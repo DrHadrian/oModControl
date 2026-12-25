@@ -15,12 +15,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -154,6 +157,78 @@ class YamlImportTest {
             final List<RuleRecord> rules = backend.table(RecordType.RULES).all().join();
             assertEquals(1, rules.size());
             TestStorage.assertSameRecord(RecordType.RULES, NEW_RULE, rules.getFirst());
+        }
+    }
+
+    private static YamlBackend yaml(final StorageBackend backend) {
+        return assertInstanceOf(YamlBackend.class, backend);
+    }
+
+    @Test
+    void aFailedCommitPutsTheFilesBackInReverseOrder() throws Exception {
+        // Reverse order matters on a full disk: undoing the newest write first frees its space before an
+        // older, bigger file is written back into the space it had before.
+        this.writeOldData();
+        final List<String> putBack = new ArrayList<>();
+        final boolean[] failed = {false};
+        try (StorageBackend backend = this.open()) {
+            yaml(backend).fileHook(name -> {
+                if (failed[0]) {
+                    putBack.add(name);
+                } else if (name.equals("projects.yml")) {
+                    failed[0] = true;
+                    throw new IOException("No space left on device (test)");
+                }
+            });
+            importNewData(backend);
+            // state.yml, rules.yml and files.yml are written, then projects.yml fails.
+            assertThrows(CompletionException.class, () -> backend.commitImport().join());
+
+            assertEquals(List.of("files.yml", "rules.yml", "state.yml"), putBack,
+                "the last file written is put back first (removed, if the import created it)");
+            assertOldData(backend);
+            assertFalse(Files.exists(this.data.resolve("rules.yml")));
+            assertFalse(Files.exists(this.data.resolve("files.yml")));
+        }
+    }
+
+    @Test
+    void aFileTheFailedCommitNeverReplacedIsLeftAloneAndTheOthersAreNamed() throws Exception {
+        final RuleRecord oldRule = new RuleRecord("project:P7sjaJbH", "Iris", "allowed", null, 0, 0, null, "#oModControl", 1L);
+        try (StorageBackend backend = this.open()) {
+            backend.table(RecordType.STATE).put(OLD_STATE).join();
+            backend.table(RecordType.RULES).put(oldRule).join();
+            backend.flush().join();
+        }
+        final byte[] rulesBefore = Files.readAllBytes(this.data.resolve("rules.yml"));
+        final List<String> putBack = new ArrayList<>();
+        final boolean[] diskFull = {false};
+        try (StorageBackend backend = this.open()) {
+            yaml(backend).fileHook(name -> {
+                if (diskFull[0]) {
+                    putBack.add(name);
+                    throw new IOException("No space left on device (test)");
+                }
+                if (name.equals("rules.yml")) {
+                    diskFull[0] = true; // from here on, nothing can be written any more
+                    throw new IOException("No space left on device (test)");
+                }
+            });
+            importNewData(backend);
+            // state.yml gets the new data, then the disk is full while writing rules.yml.
+            final CompletionException e = assertThrows(CompletionException.class, () -> backend.commitImport().join());
+
+            assertEquals(List.of("state.yml"), putBack, "rules.yml still has its old content, so it isn't written again");
+            final Throwable[] notPutBack = e.getCause().getSuppressed();
+            assertEquals(1, notPutBack.length, () -> "only state.yml couldn't be put back: " + Arrays.toString(notPutBack));
+            assertTrue(String.valueOf(notPutBack[0].getMessage()).contains("state.yml"),
+                () -> "the file is named: " + notPutBack[0].getMessage());
+            assertArrayEquals(rulesBefore, Files.readAllBytes(this.data.resolve("rules.yml")), "rules.yml was never touched");
+            // In memory, everything is as before the import.
+            TestStorage.assertSameRecord(RecordType.STATE, OLD_STATE, backend.table(RecordType.STATE).all().join().getFirst());
+            final List<RuleRecord> rules = backend.table(RecordType.RULES).all().join();
+            assertEquals(1, rules.size());
+            TestStorage.assertSameRecord(RecordType.RULES, oldRule, rules.getFirst());
         }
     }
 }
