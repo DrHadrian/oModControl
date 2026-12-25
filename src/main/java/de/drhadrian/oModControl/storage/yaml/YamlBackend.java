@@ -333,16 +333,41 @@ public final class YamlBackend implements StorageBackend {
         if (!this.importing) {
             return;
         }
-        this.importing = false;
-        if (commit) {
-            for (final YamlTable<?> table : this.tables.values()) {
-                table.save();
-                table.dropAside();
-            }
-        } else {
+        this.importing = false; // from here on, save() writes the files
+        if (!commit) {
             for (final YamlTable<?> table : this.tables.values()) {
                 table.restoreAside();
             }
+            return;
+        }
+        final List<YamlTable<?>> written = new ArrayList<>();
+        try {
+            for (final YamlTable<?> table : this.tables.values()) {
+                written.add(table); // also the one being written: its file may already be replaced when the write fails
+                table.save();
+            }
+        } catch (final IOException | RuntimeException e) {
+            // Put every table back as it was before the import, in memory and on disk, the way oStats,
+            // oShops and oGraves do it: the import is over either way, so a later rollback has nothing left to do.
+            for (final YamlTable<?> table : this.tables.values()) {
+                table.restoreAside();
+            }
+            for (final YamlTable<?> table : written) {
+                try {
+                    table.writeBack();
+                } catch (final IOException | RuntimeException again) {
+                    e.addSuppressed(again);
+                }
+            }
+            if (e.getSuppressed().length > 0) {
+                this.logger.error("A storage migration into YAML failed, and some files in " + this.folder.getPath()
+                    + " couldn't be put back. The data from before is in the newest backups/yaml-before-migration-* folder"
+                    + " (if there is none, YAML was empty before the migration).");
+            }
+            throw e;
+        }
+        for (final YamlTable<?> table : this.tables.values()) {
+            table.dropAside();
         }
     }
 
@@ -359,6 +384,8 @@ public final class YamlBackend implements StorageBackend {
         private final List<Map<?, ?>> unreadable = new ArrayList<>();
         private @Nullable TreeMap<List<Object>, R> asideRecords;
         private @Nullable List<Map<?, ?>> asideUnreadable;
+        /** Whether this table's file existed when the import began (a failed commit removes a file it created). */
+        private boolean fileBeforeImport;
 
         YamlTable(final RecordType<R> recordType) {
             this.recordType = recordType;
@@ -416,6 +443,16 @@ public final class YamlBackend implements StorageBackend {
         void saveAside() {
             this.asideRecords = new TreeMap<>(this.records);
             this.asideUnreadable = new ArrayList<>(this.unreadable);
+            this.fileBeforeImport = this.file.isFile();
+        }
+
+        /** After a failed commit, with the records already put back: the file as it was before the import. */
+        void writeBack() throws IOException {
+            if (this.fileBeforeImport) {
+                this.save();
+            } else if (this.file.isFile()) {
+                Files.delete(this.file.toPath()); // only a file this commit created, never something else in its place
+            }
         }
 
         void restoreAside() {
